@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      rodar_evals:
+        description: "Rodar os evals com o modelo (gasta créditos da chave ANTHROPIC_API_KEY)"
+        type: boolean
+        default: false
+      teto_usd:
+        description: "Teto de custo por caso, em dólares"
+        default: "1"
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    name: Validar plugin e estrutura dos evals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Validar manifesto e skill
+        run: claude plugin validate . --strict
+      - name: Conferir estrutura dos evals (sem modelo)
+        run: python3 -I scripts/check_evals.py
+
+  evals:
+    name: Rodar evals com o modelo
+    needs: validar
+    if: github.event_name == 'workflow_dispatch' && inputs.rodar_evals
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - name: Conferir chave
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Configure o segredo ANTHROPIC_API_KEY no repositório para rodar os evals."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Rodar evals
+        env:
+          TETO_USD: ${{ inputs.teto_usd }}
+        run: |
+          falhou=0
+          for dir in evals/*/; do
+            caso=$(basename "$dir")
+            extra=()
+            # t8 testa o comportamento sem subagente
+            if [ "$caso" = "t8-no-subagent" ]; then extra=(--disallow-tools Agent); fi
+            claude plugin eval . --case "$caso" --scaffold --allow-tools Write Edit \
+              --trust-plugin --no-publish --max-cost-usd "$TETO_USD" "${extra[@]}" || falhou=1
+          done
+          exit $falhou
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultados-evals
+          path: evals/results/
+          if-no-files-found: ignore

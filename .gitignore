@@ -9,3 +9,5 @@ scratch/
 build/
 dist/
 node_modules/
+
+evals/results/

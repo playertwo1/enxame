@@ -1,0 +1,9 @@
+{
+  "name": "enxame",
+  "displayName": "Enxame",
+  "version": "0.1.0",
+  "description": "Coordena planejamento, delegação, revisão sem histórico e retomada de trabalho de engenharia.",
+  "author": {
+    "name": "notefael"
+  }
+}
