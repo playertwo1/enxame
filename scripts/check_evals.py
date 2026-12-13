@@ -5,7 +5,9 @@ Para cada pasta em evals/: case.yaml com o mesmo nome da pasta, prompt.md não v
 pelo menos um grader com tipo conhecido e, se houver scaffold_script, que ele exista
 e rode sem erro numa pasta temporária.
 """
+import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,6 +15,26 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EVALS = ROOT / "evals"
 KNOWN_TYPES = {"llm", "regex", "tool_used", "tool_order", "file_exists"}
+
+
+def find_bash():
+    if sys.platform == "win32":
+        for env_var in ("ProgramFiles", "ProgramFiles(x86)", "LocalAppData"):
+            base = os.environ.get(env_var)
+            if not base:
+                continue
+            for rel in (
+                "Git\\bin\\bash.exe",
+                "Git\\usr\\bin\\bash.exe",
+                "Programs\\Git\\bin\\bash.exe",
+            ):
+                candidate = pathlib.Path(base) / rel
+                if candidate.is_file():
+                    return str(candidate)
+    return shutil.which("bash") or "bash"
+
+
+BASH_BIN = find_bash()
 
 
 def frontmatter(path):
@@ -72,9 +94,16 @@ def check_case(case):
             errors.append(f"scaffold_script {script} não existe")
         else:
             with tempfile.TemporaryDirectory() as tmp:
-                run = subprocess.run(["bash", str(path)], cwd=tmp, capture_output=True, text=True)
+                run = subprocess.run(
+                    [BASH_BIN, str(path)],
+                    cwd=tmp,
+                    capture_output=True,
+                    encoding="utf-8",
+                    errors="replace",
+                )
                 if run.returncode != 0:
-                    errors.append(f"{script} falhou ({run.returncode}): {run.stderr.strip()[:300]}")
+                    err = (run.stderr or run.stdout or "").strip()[:300]
+                    errors.append(f"{script} falhou ({run.returncode}): {err}")
     return errors
 
 
