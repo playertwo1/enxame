@@ -3,7 +3,7 @@
 Skill de coordenação de trabalho de engenharia para Claude Code, Codex e Antigravity: quando delegar, como passar contrato, como retomar trabalho interrompido e como revisar sem histórico. Faz diretamente por padrão e só delega o que é independente e barato de conferir.
 
 - Skill: [SKILL.md](SKILL.md) · Hosts: [references/hosts.md](references/hosts.md)
-- Evals: `evals/` (rodam com `claude plugin eval` apontando para um plugin que contenha esta skill)
+- Evals: `evals/`. Este repositório já é um plugin (`.claude-plugin/plugin.json`), então rodam daqui com `claude plugin eval . --scaffold --allow-tools Write Edit`; o caso `t8-no-subagent` precisa de `--disallow-tools Agent`. O CI valida o plugin e a estrutura dos evals em todo push e PR, sem chave de API; rodar os evals com o modelo é manual (Actions > CI > Run workflow) e precisa do segredo `ANTHROPIC_API_KEY`.
 
 ## Instalar
 
