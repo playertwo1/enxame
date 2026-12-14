@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Versão fixa do Claude Code. Para atualizar: leia o changelog, troque o número abaixo (X.Y.Z exato) e rode o CI.
+  CLAUDE_CODE_VERSION: "2.1.346"
+
 jobs:
   validar:
     name: Validar plugin e estrutura dos evals
@@ -27,7 +31,9 @@ jobs:
         with:
           node-version: 22
       - name: Instalar Claude Code
-        run: npm install -g @anthropic-ai/claude-code
+        run: |
+          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          claude --version
       - name: Validar manifesto e skill
         run: claude plugin validate . --strict
       - name: Conferir estrutura dos evals (sem modelo)
@@ -52,7 +58,9 @@ jobs:
         with:
           node-version: 22
       - name: Instalar Claude Code
-        run: npm install -g @anthropic-ai/claude-code
+        run: |
+          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          claude --version
       - name: Rodar evals
         env:
           TETO_USD: ${{ inputs.teto_usd }}
