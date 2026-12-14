@@ -38,6 +38,21 @@ jobs:
         run: claude plugin validate . --strict
       - name: Conferir estrutura dos evals (sem modelo)
         run: python3 -I scripts/check_evals.py
+      - name: Baixar a cópia distribuída da skill (skills-and-plugins, privado)
+        id: copia
+        env:
+          TOKEN: ${{ secrets.SKILLS_AND_PLUGINS_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::Segredo SKILLS_AND_PLUGINS_TOKEN ausente: checagem de divergência das cópias NOT_RUN."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/playertwo1/skills-and-plugins.git" ../skills-and-plugins
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - name: Checar se as duas cópias da skill divergem
+        if: steps.copia.outputs.ok == 'true'
+        run: python3 -I scripts/check-skill-sync --plugin-repo ../skills-and-plugins
 
   evals:
     name: Rodar evals com o modelo
