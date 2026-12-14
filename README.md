@@ -8,3 +8,5 @@ Skill de coordenação de trabalho de engenharia para Claude Code, Codex e Antig
 ## Instalar
 
 Copie `SKILL.md` e `references/` para a pasta de skills do host (`~/.claude/skills/enxame`, `~/.agents/skills/enxame` ou `~/.gemini/config/skills/enxame`) e reinicie a sessão. A mesma skill é distribuída como plugin em `playertwo1/skills-and-plugins`.
+
+A fonte principal da skill é este repositório. Para conferir se a cópia do plugin ficou igual: `python3 -I scripts/check-skill-sync --plugin-repo ../skills-and-plugins` (0 = iguais; compara `SKILL.md`, `references/` e `evals/`). O CI roda essa checagem quando o segredo `SKILLS_AND_PLUGINS_TOKEN` (leitura do repositório privado) está configurado; sem ele, registra um aviso `NOT_RUN`. Se divergir, sincronize a cópia em `skills-and-plugins` por um PR.

@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Confere se a skill enxame deste repositório (a fonte) é igual à cópia distribuída como plugin.
+
+Compara SKILL.md, references/ e evals/ com plugins/enxame/ do clone de playertwo1/skills-and-plugins.
+Não compara os manifestos de plugin (têm formato e papéis diferentes). Não altera nada e não usa rede.
+Fim de linha CRLF e LF contam como iguais.
+
+Uso: python3 -I scripts/check-skill-sync --plugin-repo ../skills-and-plugins [--skip-if-missing]
+O caminho também pode vir da variável SKILLS_AND_PLUGINS_DIR.
+Saída: 0 = iguais (ou checagem pulada com --skip-if-missing); 1 = diferem; 2 = caminho ausente/inválido.
+"""
+import argparse
+import difflib
+import os
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+# (origem neste repositório, destino dentro do clone do skills-and-plugins)
+PARES = [
+    (ROOT / "SKILL.md", pathlib.PurePosixPath("plugins/enxame/skills/enxame/SKILL.md")),
+    (ROOT / "references", pathlib.PurePosixPath("plugins/enxame/skills/enxame/references")),
+    (ROOT / "evals", pathlib.PurePosixPath("plugins/enxame/evals")),
+]
+IGNORAR = {"results"}  # saída local dos evals, não faz parte da skill
+
+
+def arquivos(base: pathlib.Path):
+    """Mapa caminho-relativo -> Path para um arquivo ou uma pasta."""
+    if base.is_file():
+        return {"": base}
+    achados = {}
+    for p in sorted(base.rglob("*")):
+        rel = p.relative_to(base)
+        if p.is_file() and not (IGNORAR & set(rel.parts)):
+            achados[rel.as_posix()] = p
+    return achados
+
+
+def ler(p: pathlib.Path):
+    return p.read_bytes().replace(b"\r\n", b"\n")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--plugin-repo", default=os.environ.get("SKILLS_AND_PLUGINS_DIR"))
+    ap.add_argument("--skip-if-missing", action="store_true",
+                    help="se o clone não existir, avisa e sai com 0 (só para uso local)")
+    args = ap.parse_args()
+
+    if not args.plugin_repo or not pathlib.Path(args.plugin_repo).is_dir():
+        msg = f"clone do skills-and-plugins não encontrado: {args.plugin_repo!r}"
+        if args.skip_if_missing:
+            print(f"AVISO: {msg}. Checagem NÃO executada.")
+            return 0
+        print(f"ERRO: {msg}. Informe --plugin-repo ou SKILLS_AND_PLUGINS_DIR.", file=sys.stderr)
+        return 2
+    outro = pathlib.Path(args.plugin_repo)
+
+    diferencas = 0
+    comparados = 0
+    for origem, destino in PARES:
+        alvo = outro / destino
+        if not origem.exists():
+            print(f"ERRO: {origem.relative_to(ROOT)} não existe neste repositório.", file=sys.stderr)
+            return 2
+        if not alvo.exists():
+            print(f"FALTA no plugin: {destino}")
+            diferencas += 1
+            continue
+        a, b = arquivos(origem), arquivos(alvo)
+        if origem.is_file() != alvo.is_file():
+            print(f"DIFERE: {destino} é arquivo de um lado e pasta do outro")
+            diferencas += 1
+            continue
+        prefixo = origem.relative_to(ROOT).as_posix()
+        for rel in sorted(a.keys() - b.keys()):
+            print(f"SÓ na fonte: {prefixo}/{rel}".rstrip("/"))
+            diferencas += 1
+        for rel in sorted(b.keys() - a.keys()):
+            print(f"SÓ no plugin: {destino}/{rel}".rstrip("/"))
+            diferencas += 1
+        for rel in sorted(a.keys() & b.keys()):
+            comparados += 1
+            ca, cb = ler(a[rel]), ler(b[rel])
+            if ca != cb:
+                diferencas += 1
+                nome = f"{prefixo}/{rel}".rstrip("/")
+                print(f"DIFERE: {nome}")
+                diff = difflib.unified_diff(
+                    ca.decode("utf-8", "replace").splitlines(),
+                    cb.decode("utf-8", "replace").splitlines(),
+                    fromfile=f"fonte/{nome}", tofile=f"plugin/{destino}/{rel}".rstrip("/"), lineterm="")
+                print("\n".join(diff))
+
+    if diferencas:
+        print(f"\n{diferencas} diferença(s). Sincronize a cópia em playertwo1/skills-and-plugins.")
+        return 1
+    print(f"cópias iguais ({comparados} arquivos comparados)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
