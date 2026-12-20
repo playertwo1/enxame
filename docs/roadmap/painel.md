@@ -1,13 +1,13 @@
 # Painel do Enxame · 20/12/2026
 
-P0 pendente. Acompanhar trabalho real sem tornar o aplicativo obrigatório. Suspender a distribuição se houver vazamento ou aprovação sem prova.
+P0 e P1 concluídas. Acompanhar trabalho real sem tornar o aplicativo obrigatório. Suspender a distribuição se houver vazamento ou aprovação sem prova.
 
 [Estudo](foxswarm.md) · [Prompt AGY](AGY.md) · [Arte](../arte/README.md)
 
 |Fatia|Depende de|Estado|
 |---|---|---|
-|[P0 · Contrato de eventos](painel/P0.md)|—|Pendente|
-|[P1 · Diário local](painel/P1.md)|CP0|Pendente|
+|[P0 · Contrato de eventos](painel/P0.md)|—|Concluída|
+|[P1 · Diário local](painel/P1.md)|CP0|Concluída|
 |[P2 · Skill Enxame](painel/P2.md)|CP1|Pendente|
 |[P3 · Ponte T3 Swarm](painel/P3.md)|CP1|Pendente|
 |[P4 · Aplicativo Windows](painel/P4.md)|CP1|Pendente|

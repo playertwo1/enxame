@@ -1,0 +1,92 @@
+{
+  "projectId": "enxame",
+  "runId": "revisao-reprovada",
+  "source": "demo",
+  "projectName": "Enxame",
+  "title": "Execução de teste",
+  "coordinatorId": "lead",
+  "startedAt": "2026-12-20T17:00:00.000Z",
+  "updatedAt": "2026-12-20T17:00:00.000Z",
+  "heartbeatSec": null,
+  "outcome": null,
+  "decision": null,
+  "actors": [],
+  "tasks": [
+    {
+      "taskId": "a",
+      "title": "Tarefa a",
+      "role": "code",
+      "deps": [],
+      "required": true,
+      "status": "reported",
+      "attempt": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "reported",
+          "actorId": "lead",
+          "block": null,
+          "startedAt": "2026-12-20T17:00:00.000Z",
+          "updatedAt": "2026-12-20T17:00:00.000Z",
+          "evidence": [
+            {
+              "evidenceId": "proof-1",
+              "kind": "test",
+              "result": "PASS",
+              "label": "Testes aprovados",
+              "revision": "0123456",
+              "actorId": "lead",
+              "seq": 5,
+              "at": "2026-12-20T17:00:00.000Z",
+              "invalidated": null
+            }
+          ],
+          "reviews": [
+            {
+              "verdict": "FAIL",
+              "independent": true,
+              "actorId": "reviewer",
+              "seq": 6,
+              "at": "2026-12-20T17:00:00.000Z"
+            }
+          ],
+          "verifiedBy": null
+        }
+      ],
+      "actorId": "lead",
+      "updatedAt": "2026-12-20T17:00:00.000Z",
+      "updatedSeq": 6,
+      "removed": false
+    }
+  ],
+  "phases": [],
+  "planOpen": false,
+  "planChanges": [
+    {
+      "seq": 2,
+      "at": "2026-12-20T17:00:00.000Z",
+      "before": 0,
+      "after": 1
+    }
+  ],
+  "progress": {
+    "verified": 0,
+    "required": 1,
+    "percent": 0,
+    "byStatus": {
+      "planned": 0,
+      "working": 0,
+      "blocked": 0,
+      "reported": 1,
+      "verified": 0,
+      "failed": 0,
+      "cancelled": 0
+    }
+  },
+  "rejections": [
+    {
+      "seq": 7,
+      "code": "review_failed"
+    }
+  ]
+}

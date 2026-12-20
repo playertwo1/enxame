@@ -1,0 +1,99 @@
+{
+  "projectId": "enxame",
+  "runId": "bloqueado-dependencia",
+  "source": "demo",
+  "projectName": "Enxame",
+  "title": "Execução de teste",
+  "coordinatorId": "lead",
+  "startedAt": "2026-12-20T17:00:00.000Z",
+  "updatedAt": "2026-12-20T17:00:00.000Z",
+  "heartbeatSec": null,
+  "outcome": null,
+  "decision": null,
+  "actors": [],
+  "tasks": [
+    {
+      "taskId": "a",
+      "title": "Tarefa a",
+      "role": "code",
+      "deps": [],
+      "required": true,
+      "status": "working",
+      "attempt": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "working",
+          "actorId": "lead",
+          "block": null,
+          "startedAt": "2026-12-20T17:00:00.000Z",
+          "updatedAt": "2026-12-20T17:00:00.000Z",
+          "evidence": [],
+          "reviews": [],
+          "verifiedBy": null
+        }
+      ],
+      "actorId": "lead",
+      "updatedAt": "2026-12-20T17:00:00.000Z",
+      "updatedSeq": 3,
+      "removed": false
+    },
+    {
+      "taskId": "b",
+      "title": "Tarefa b",
+      "role": "code",
+      "deps": [
+        "a"
+      ],
+      "required": true,
+      "status": "blocked",
+      "attempt": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "blocked",
+          "actorId": null,
+          "block": {
+            "reason": "dependency",
+            "waitingOn": "a",
+            "since": "2026-12-20T17:00:00.000Z"
+          },
+          "startedAt": null,
+          "updatedAt": "2026-12-20T17:00:00.000Z",
+          "evidence": [],
+          "reviews": [],
+          "verifiedBy": null
+        }
+      ],
+      "actorId": null,
+      "updatedAt": "2026-12-20T17:00:00.000Z",
+      "updatedSeq": 4,
+      "removed": false
+    }
+  ],
+  "phases": [],
+  "planOpen": false,
+  "planChanges": [
+    {
+      "seq": 2,
+      "at": "2026-12-20T17:00:00.000Z",
+      "before": 0,
+      "after": 2
+    }
+  ],
+  "progress": {
+    "verified": 0,
+    "required": 2,
+    "percent": 0,
+    "byStatus": {
+      "planned": 0,
+      "working": 1,
+      "blocked": 1,
+      "reported": 0,
+      "verified": 0,
+      "failed": 0,
+      "cancelled": 0
+    }
+  },
+  "rejections": []
+}
