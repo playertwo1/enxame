@@ -1,0 +1,33 @@
+4|Boas-vindas|Acompanhe uma execução local.|Escolher pasta~Autorize apenas o projeto desejado;Experimentar demonstração~Dados fictícios em memória;Privacidade~Sem envio de conversas|Escolher pasta|02
+4|Conectar fonte|Selecione o formato da execução.|Enxame~Diário de eventos v1;T3 Swarm~Board em modo de leitura;Projeto Aurora~Pasta selecionada pelo usuário|Validar fonte|03
+4|Projetos|Selecione uma execução para acompanhar.|Aurora   /   R-42~T3 Swarm · 4 agentes · há 8 s;Aurora   /   R-38~Enxame · solo · ontem;Órbita   /   R-16~Enxame · encerrada · terça|Abrir R-42|06
+4|Nenhuma execução|A pasta está conectada. Ainda não há eventos.|Fonte pronta~Aguardando o primeiro registro;Modo de leitura~O painel não inicia agentes;Demonstração~Explorar um projeto fictício|Abrir demonstração|06
+4|Fonte incompatível|Os dados originais permanecem intactos.|Versão encontrada   v2~Esta edição lê eventos v1;Última leitura válida~Nenhuma nesta pasta;Recuperação~Escolha outro diário ou atualize o app|Trocar fonte|02
+5|Colmeia|Aurora   /   R-42     •     1 de 4 etapas verificadas|Coordenação~Verificada;Código~Em execução;Revisão~Aguarda código;Testes~Em execução|Inspecionar código|08
+5|Execução solo|Aurora   /   R-38     •     Enxame|Coordenação~Revisando o próprio resultado|Ver evidência|11
+5|Agente · Código|Aurora   /   R-42     •     Tentativa 2|Objetivo~Ajustar leitura incremental;Modelo confirmado~Hydrogen · AGY;Dependências~Contrato aprovado · teste pendente|Abrir etapa|10
+5|Modo compacto|Aurora  /  R-42|Coordenação~Verificada;Código~Em execução;Revisão~Aguarda código;Testes~Em execução|Abrir agente|08
+6|Etapas|Aurora   /   R-42     •     Dependências|Contrato~Verificado;Código~Em execução;Revisão~Em espera;Testes~Em execução|Ver dependência|08
+6|Evidência|Aurora   /   R-42     •     Código|Entrega declarada~Tentativa 2 · registro 81;Teste do leitor~PASS · revisão 7bc2a1;Revisão independente~NOT_RUN · aprovação pendente|Ver histórico|12
+6|Histórico|Aurora   /   R-42     •     Todos os agentes|14:32:08~Código enviou a entrega;14:31:54~Teste do leitor passou;14:29:11~Código iniciou a tentativa 2;14:28:40~Contrato verificado|Pausar histórico|13
+6|Reprodução pausada|Aurora   /   R-42     •     3 novos eventos|14:29:11~Código iniciou a tentativa 2;14:28:40~Contrato verificado;14:27:03~Revisão aguarda código|Voltar ao vivo|12
+6|Exportar histórico|Aurora   /   R-42     •     Até o evento 81|HTML offline~Resumo visual com data de corte;JSON~Eventos permitidos pelo contrato;Privacidade~Sem prompts ou caminhos locais|Salvar cópia|15
+6|Resumo offline|Aurora   /   R-42     •     Retrato às 14:32|1 de 4 verificadas~Contrato aprovado;2 em execução~Código e testes;1 em espera~Revisão depende de código|Ver etapas locais|10
+7|Central de alertas|Dois itens precisam de atenção.|Decisão pendente~Revisão · tentativa 1;Cota indisponível~Testes · sem troca de conta;Resolvidos hoje~3 alertas arquivados|Abrir decisão|17
+7|Ação necessária|A decisão acontece no host de origem.|Revisão bloqueada~Depende de autorização no T3;Último registro~14:36 · tentativa 1;Próximo passo~Volte à conversa do coordenador|Ver agente|08
+7|Sinal interrompido|Mostrando o último estado conhecido.|Última leitura~14:32:08 · evento 81;Presença desconhecida~Tarefa preservada;Próxima tentativa~Reconectar em 8 segundos|Tentar agora|19
+7|Retomar execução|Aurora   /   R-42     •     Dados reconciliados|Revisão alterada~7bc2a1 → 94fa20;Prova desatualizada~Contrato precisa de nova conferência;Progresso atual~0 de 4 · histórico preservado|Examinar prova|11
+7|Preferências|Configurações deste dispositivo.|Reduzir movimento~Seguir o Windows;Notificações locais~Desativadas;Pastas autorizadas~1 projeto · somente leitura|Salvar ajustes|03
+8|Destino|Instalar para o usuário atual.|Pasta do aplicativo~Aplicativos locais / Enxame;Plataforma~Windows x64;Motor de interface~WebView2 disponível|Continuar|22
+8|Integrações|Escolha os componentes opcionais.|Painel e leitor local~Obrigatório;Enxame CLI~Opcional · desmarcado;Ponte T3 Swarm~Opcional · desmarcado|Instalar|23
+8|Instalando|Aplicando arquivos do aplicativo.|Arquivos validados~Concluído;Copiando recursos~Em andamento;Atalhos~Aguardando|Ver detalhes|23
+8|Instalação concluída|O painel está pronto para uso.|Aplicativo~Instalado para o usuário atual;Integrações~Nenhuma selecionada;Primeiro acesso~Conecte uma pasta ou use a demo|Abrir Enxame|01
+8|Pré-requisito ausente|WebView2 não foi localizado.|Instalação suspensa~Nenhum arquivo alterado;Requisito~Instale o runtime oficial;Após instalar~Repita a verificação|Verificar de novo|21
+8|Atualizar Enxame|Uma nova versão local está disponível.|Versão instalada~1.0.0 → 1.1.0 · exemplo;Personalizações~1 adaptador será preservado;Recuperação~Backup antes da troca|Atualizar|23
+8|Versão restaurada|A atualização foi interrompida.|Cópia anterior~Restaurada e conferida;Diários~Preservados;Diagnóstico~Espaço insuficiente no destino|Rever destino|21
+8|Desinstalar|Remover o aplicativo deste usuário?|Aplicativo e atalhos~Serão removidos;Integrações personalizadas~Permanecerão no dispositivo;Histórico e diários~Preservados por padrão|Confirmar remoção|29
+8|Remoção concluída|O aplicativo foi removido.|Arquivos gerenciados~Removidos;Histórico local~Mantido;Reinstalação~Reconecte a pasta para retomar|Fechar|fim
+5|Equipe ampliada|Aurora   /   R-51     •     12 agentes|Coordenação~Ativa;Código~Trabalhando;Revisão~Em espera;Testes~Ativos|Inspecionar agente|08
+4|Lendo diário|Aurora   /   R-42     •     Somente leitura|Contrato v1~Compatível;Reconstruindo estado~642 de 1.000 registros;Exibição~Aguardando validação|Cancelar leitura|03
+6|Etapas em lista|Aurora   /   R-42     •     Ordem de execução|Contrato~Verificado · sem dependências;Código~Em execução · após contrato;Revisão~Em espera · após código;Testes~Em execução · após contrato|Ver grafo|10
+7|Diagnóstico da fonte|Leitura parcial   /   R-42|Último evento íntegro~81 · estado preservado;Evento 82~Registro inválido · leitura suspensa;Orientação~Conferir origem sem alterar o diário|Reconectar|18

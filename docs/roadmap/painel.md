@@ -16,3 +16,7 @@ P0 pendente. Acompanhar trabalho real sem tornar o aplicativo obrigatório. Susp
 |[P7 · Retomada e alertas](painel/P7.md)|CP2, CP3, CP6|Pendente|
 |[P8 · Instalador EXE](painel/P8.md)|CP5, CP7|Pendente|
 |[P9 · Aceite integrado](painel/P9.md)|CP8|Pendente|
+
+[33 telas e estados](../arte/galeria.md) · [16 animações](../arte/animacoes.md)
+
+CP1 libera P2, P3 e P4 em paralelo com responsáveis independentes. CP4 libera P5 e P6. CP9 exige o mesmo binário usado no aceite.

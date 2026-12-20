@@ -9,3 +9,7 @@ Implemente cada subfase, teste o caminho feliz e as falhas, audite o diff, corri
 
 Atualize checklists, evidências, índice e ROADMAP.md por fase. Faça commit e push da branch por fase aprovada, sem force, merge ou release pública. Prossiga imediatamente. Checkpoints são critérios técnicos. Em bloqueio registre FAIL ou NOT_RUN, causa e desbloqueio, continue as fatias independentes e volte às pendências. Se faltar contexto grave a retomada com SHA, próximo passo e testes pendentes. Só pare ao concluir tudo ou esgotar trabalho autorizado. Entregue matriz de aceite, commits, caminho do EXE, hash e limitações reais.
 ```
+
+## Complemento obrigatório
+
+Execute também os itens 5 a 7 e os três ensaios CP por fase. Confira as referências T e M vinculadas. Para UI compare capturas reais e movimento reduzido, registre desvios e repita o ensaio após ajustes. Mantenha o relatório em docs/qa/Pn.md. Não use a galeria como evidência de execução.

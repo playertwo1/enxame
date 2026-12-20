@@ -1,0 +1,16 @@
+Repouso|Sem tarefa ativa|Respiração lenta e olhos fechados|2400|06
+Trabalho|working|Asas rápidas e cursor no terminal|1200|06
+Espera|waiting_on|Ampulheta perde grãos|2400|10
+Bloqueio|needs_you|Cadeado fecha uma vez|600|17
+Falha|failed|Cruz aparece sem piscar|400|11
+Verificação|verified|Selo e confete em arco|900|11
+Transferência|Dependência liberada|Pacote segue até o destino|600|10
+Inspeção|Selecionar agente|Inspetor entra pela direita|200|08
+Reconexão|Origem indisponível|Indicador percorre a trilha|1600|18
+Reprodução|Mover cursor|Cursor acompanha o evento|800|13
+Progresso|Novo checkpoint válido|Barra alcança a nova contagem|300|06
+Alerta|Nova intervenção|Aviso entra e permanece|240|16
+Instalação|Bytes copiados|Preenchimento proporcional|1200|23
+Revisão|Conferir prova|Lupa percorre linhas|1600|11
+Testes|Suíte em execução|Casos individuais recebem resultado|1800|08
+Retomada|Prova invalidada|Contagem diminui e motivo aparece|400|19
