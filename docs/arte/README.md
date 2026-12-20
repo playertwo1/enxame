@@ -15,3 +15,5 @@ Sprites originais de voo em grade 40 × 40, escala inteira 6×, ciclo de 1,2 s. 
 [33 telas e estados](galeria.md) · [16 animações](animacoes.md)
 
 Reproduzir em Windows com Segoe UI e Node com @resvg/resvg-js 2.6.2 e gifenc 1.0.3. Execute [gerar.cjs](gerar.cjs) nesta pasta com [telas](telas.txt) e [movimento](movimento.txt).
+
+[12 abelhas com trajes, gestos e repouso](trajes/README.md)
