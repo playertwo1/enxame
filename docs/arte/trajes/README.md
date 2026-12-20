@@ -1,6 +1,6 @@
 # Guarda-roupa da Colmeia
 
-Estudos originais para a [P5](../../roadmap/painel/P5.md). A coleção [FoxSwarm](https://github.com/YanisYK/foxswarm/tree/main/assets/mascots) inspira a separação por especialidade e repouso. As pranchas orientam volume e materiais. Os GIFs são desenhos independentes para a grade compacta, com fundo azul fixo.
+Estudos originais para a [P5](../../roadmap/painel/P5.md). A coleção [FoxSwarm](https://github.com/YanisYK/foxswarm/tree/main/assets/mascots) inspira a separação por especialidade e repouso. As pranchas orientam volume e materiais. Os GIFs usam as [poses voxel](poses/) desenhadas a partir das duas pranchas, com fundo azul fixo.
 
 ## Oficina
 
@@ -37,4 +37,4 @@ Estudos originais para a [P5](../../roadmap/painel/P5.md). A coleção [FoxSwarm
 
 Manter o papel e a roupa durante toda a tentativa. Escolher pelo trabalho real, independentemente do modelo. Mostrar somente agentes presentes. Reservar sono para repouso confirmado. Espera por decisão exige indicação de bloqueio, e ausência de sinal exige estado desconhecido. A animação da astronauta não confirma publicação.
 
-Grades de 64 × 64 ampliadas 4×. Ciclos de 24 amostras a 70 ms em atividade e 120 ms em repouso. Com movimento reduzido usar a pose inicial e texto de estado. Regerar com Python e Pillow executando [desenhar.py](desenhar.py).
+Cada GIF individual mede 384 × 384 px. Seis poses de trabalho formam dez quadros em ida e volta. Três poses de repouso formam quatro quadros. Para movimento reduzido usar a pose inicial e o texto de estado. Regerar com Node e ImageMagick 7 usando [animar.cjs](animar.cjs).
