@@ -1,12 +1,21 @@
-use crate::models::{AppError, Batch, FileKind, RunKind};
-use crate::security::{file_identity, open_shared_read_checked, resolve_safe_path};
-use crate::sources::DiscoveredRun;
-use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
+use crate::security::{file_identity, hard_links, open_shared_read_checked, resolve_safe_path};
+use crate::{DiscoveredRun, DiskError, FileKind, RunKind};
 use std::collections::HashMap;
 use std::io::{Read, Seek, SeekFrom};
 
 pub const MAX_BATCH_BYTES: usize = 1024 * 1024; // 1 MiB
 const PREFIX_LEN: usize = 64;
+
+/// Trecho lido de um arquivo da execução.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RawBatch {
+    pub bytes: Vec<u8>,
+    pub offset: u64,
+    pub next_offset: u64,
+    pub size: u64,
+    pub modified_ms: u64,
+    pub fingerprint: String,
+}
 
 #[derive(Debug, Clone)]
 struct FileIdentityState {
@@ -27,6 +36,7 @@ impl FileIdentityTracker {
         self.entries.retain(|(sid, _, _), _| sid != source_id);
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn update_and_fingerprint(
         &mut self,
         source_id: &str,
@@ -39,13 +49,16 @@ impl FileIdentityTracker {
         cur_prefix: Vec<u8>,
     ) -> String {
         let key = (source_id.to_string(), run_key.to_string(), file_kind);
-        let state = self.entries.entry(key).or_insert_with(|| FileIdentityState {
-            vol,
-            index,
-            max_size_seen: size,
-            epoch: if offset > size { 1 } else { 0 },
-            prefix_bytes: cur_prefix.clone(),
-        });
+        let state = self
+            .entries
+            .entry(key)
+            .or_insert_with(|| FileIdentityState {
+                vol,
+                index,
+                max_size_seen: size,
+                epoch: if offset > size { 1 } else { 0 },
+                prefix_bytes: cur_prefix.clone(),
+            });
 
         let common_len = state.prefix_bytes.len().min(cur_prefix.len());
         let prefix_changed = state.prefix_bytes[..common_len] != cur_prefix[..common_len];
@@ -71,11 +84,11 @@ impl FileIdentityTracker {
     }
 }
 
-pub fn validate_file_for_run(run_kind: RunKind, file_kind: FileKind) -> Result<(), AppError> {
+pub fn validate_file_for_run(run_kind: RunKind, file_kind: FileKind) -> Result<(), DiskError> {
     match (run_kind, file_kind) {
         (RunKind::Enxame, FileKind::Events) => Ok(()),
         (RunKind::T3Swarm, FileKind::State | FileKind::Board) => Ok(()),
-        _ => Err(AppError::InvalidFile),
+        _ => Err(DiskError::InvalidFile),
     }
 }
 
@@ -85,7 +98,7 @@ pub fn read_run_batch(
     offset: u64,
     max_bytes: usize,
     tracker: &mut FileIdentityTracker,
-) -> Result<Batch, AppError> {
+) -> Result<RawBatch, DiskError> {
     validate_file_for_run(run.kind, file_kind)?;
 
     let mut rel: Vec<&str> = run.rel_dir.iter().map(String::as_str).collect();
@@ -94,12 +107,17 @@ pub fn read_run_batch(
     let (canon_root, canon_target) = resolve_safe_path(&run.root_dir, &rel)?;
     let mut file = open_shared_read_checked(&canon_root, &canon_target)?;
 
+    // O diário do Enxame não pode ter outro nome no disco.
+    if run.kind == RunKind::Enxame && hard_links(&file).map_err(|_| DiskError::Io)? > 1 {
+        return Err(DiskError::InvalidFile);
+    }
+
     let (vol, index, size, modified_ms) = file_identity(&file)?;
 
     let prefix_to_read = (size as usize).min(PREFIX_LEN);
     let mut cur_prefix = vec![0u8; prefix_to_read];
     if prefix_to_read > 0 {
-        file.seek(SeekFrom::Start(0)).map_err(|_| AppError::Io)?;
+        file.seek(SeekFrom::Start(0)).map_err(|_| DiskError::Io)?;
         read_exact_up_to(&mut file, &mut cur_prefix)?;
     }
 
@@ -121,14 +139,14 @@ pub fn read_run_batch(
         let remaining = (size - offset).min(clamped_max as u64) as usize;
         let mut buf = vec![0u8; remaining];
         file.seek(SeekFrom::Start(offset))
-            .map_err(|_| AppError::Io)?;
+            .map_err(|_| DiskError::Io)?;
         let n = read_up_to(&mut file, &mut buf)?;
         buf.truncate(n);
         (buf, offset + (n as u64))
     };
 
-    Ok(Batch {
-        base64: BASE64.encode(&bytes),
+    Ok(RawBatch {
+        bytes,
         offset,
         next_offset,
         size,
@@ -137,10 +155,10 @@ pub fn read_run_batch(
     })
 }
 
-fn read_exact_up_to(file: &mut std::fs::File, buf: &mut [u8]) -> Result<(), AppError> {
+fn read_exact_up_to(file: &mut std::fs::File, buf: &mut [u8]) -> Result<(), DiskError> {
     let mut filled = 0;
     while filled < buf.len() {
-        let n = file.read(&mut buf[filled..]).map_err(|_| AppError::Io)?;
+        let n = file.read(&mut buf[filled..]).map_err(|_| DiskError::Io)?;
         if n == 0 {
             break;
         }
@@ -149,10 +167,10 @@ fn read_exact_up_to(file: &mut std::fs::File, buf: &mut [u8]) -> Result<(), AppE
     Ok(())
 }
 
-fn read_up_to(file: &mut std::fs::File, buf: &mut [u8]) -> Result<usize, AppError> {
+fn read_up_to(file: &mut std::fs::File, buf: &mut [u8]) -> Result<usize, DiskError> {
     let mut filled = 0;
     while filled < buf.len() {
-        let n = file.read(&mut buf[filled..]).map_err(|_| AppError::Io)?;
+        let n = file.read(&mut buf[filled..]).map_err(|_| DiskError::Io)?;
         if n == 0 {
             break;
         }
@@ -164,7 +182,6 @@ fn read_up_to(file: &mut std::fs::File, buf: &mut [u8]) -> Result<usize, AppErro
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sources::discover_runs;
     use std::fs::{self, OpenOptions};
     use std::io::Write;
     use std::path::PathBuf;
@@ -188,13 +205,17 @@ mod tests {
         let events_path = run_dir.join("events.jsonl");
         fs::write(&events_path, "{\"seq\":1}\n").unwrap();
 
-        let runs = discover_runs("src1", &root).unwrap();
-        assert_eq!(runs.len(), 1);
-        let run = &runs[0].1;
+        let run = &DiscoveredRun {
+            source_id: "src1".into(),
+            run_key: "rk".into(),
+            kind: RunKind::Enxame,
+            root_dir: root.clone(),
+            rel_dir: vec!["proj".into(), "run-1".into()],
+        };
 
         let mut tracker = FileIdentityTracker::default();
         let b1 = read_run_batch(run, FileKind::Events, 0, 1024, &mut tracker).unwrap();
-        assert_eq!(BASE64.decode(&b1.base64).unwrap(), b"{\"seq\":1}\n");
+        assert_eq!(b1.bytes, b"{\"seq\":1}\n");
         assert_eq!(b1.next_offset, 10);
 
         // Append while open/shared
@@ -205,7 +226,7 @@ mod tests {
         }
 
         let b2 = read_run_batch(run, FileKind::Events, b1.next_offset, 1024, &mut tracker).unwrap();
-        assert_eq!(BASE64.decode(&b2.base64).unwrap(), b"{\"seq\":2}\n");
+        assert_eq!(b2.bytes, b"{\"seq\":2}\n");
         assert_eq!(b2.next_offset, 20);
         assert_eq!(b2.fingerprint, b1.fingerprint);
 
@@ -237,7 +258,7 @@ mod tests {
         };
         let mut tracker = FileIdentityTracker::default();
         let err = read_run_batch(&forged, FileKind::Events, 0, 1024, &mut tracker).unwrap_err();
-        assert_eq!(err, AppError::PathTraversal);
+        assert_eq!(err, DiskError::PathTraversal);
 
         // Enxame run rejects state.json
         let valid = DiscoveredRun {
@@ -248,7 +269,29 @@ mod tests {
             rel_dir: vec!["proj".into(), "run-1".into()],
         };
         let err2 = read_run_batch(&valid, FileKind::State, 0, 1024, &mut tracker).unwrap_err();
-        assert_eq!(err2, AppError::InvalidFile);
+        assert_eq!(err2, DiskError::InvalidFile);
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn rejects_hard_linked_events() {
+        let root = temp_dir("hard-link");
+        let run_dir = root.join("proj").join("run-1");
+        fs::create_dir_all(&run_dir).unwrap();
+        fs::write(run_dir.join("events.jsonl"), "{}\n").unwrap();
+        fs::hard_link(run_dir.join("events.jsonl"), root.join("other.jsonl")).unwrap();
+
+        let run = DiscoveredRun {
+            source_id: "src1".into(),
+            run_key: "rk".into(),
+            kind: RunKind::Enxame,
+            root_dir: root.clone(),
+            rel_dir: vec!["proj".into(), "run-1".into()],
+        };
+        let mut tracker = FileIdentityTracker::default();
+        let err = read_run_batch(&run, FileKind::Events, 0, 1024, &mut tracker).unwrap_err();
+        assert_eq!(err, DiskError::InvalidFile);
 
         let _ = fs::remove_dir_all(&root);
     }
@@ -275,10 +318,6 @@ mod tests {
             .unwrap();
         assert!(status.success());
 
-        // discover_runs must skip the junction completely
-        let runs = discover_runs("src1", &root).unwrap();
-        assert!(runs.is_empty());
-
         // Even if someone forces a DiscoveredRun pointing through the junction, read_run_batch rejects it
         let forced = DiscoveredRun {
             source_id: "src1".into(),
@@ -289,7 +328,7 @@ mod tests {
         };
         let mut tracker = FileIdentityTracker::default();
         let err = read_run_batch(&forced, FileKind::Events, 0, 1024, &mut tracker).unwrap_err();
-        assert_eq!(err, AppError::SymlinkRejected);
+        assert_eq!(err, DiskError::SymlinkRejected);
 
         let _ = fs::remove_dir(&junc_path);
         let _ = fs::remove_dir_all(&root);

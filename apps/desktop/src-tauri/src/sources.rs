@@ -1,9 +1,11 @@
 use crate::models::{AppError, RunKind, RunRef, SourceKind, SourceRoot};
-use crate::security::{
-    atomic_write, is_reparse_point, path_is_safe_non_reparse, sha256_hex, system_time_to_ms,
+use enxame_disk::DiscoveredRun;
+use enxame_disk::security::{
+    atomic_write, is_reparse_point, path_is_safe_non_reparse, system_time_to_ms,
     validate_component, validate_root_dir,
 };
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -24,13 +26,14 @@ pub struct AuthorizedSource {
     pub ephemeral: bool,
 }
 
-#[derive(Debug, Clone)]
-pub struct DiscoveredRun {
-    pub source_id: String,
-    pub run_key: String,
-    pub kind: RunKind,
-    pub root_dir: PathBuf,
-    pub rel_dir: Vec<String>,
+fn sha256_hex(bytes: &[u8]) -> String {
+    let digest = Sha256::digest(bytes);
+    let mut out = String::with_capacity(64);
+    for b in digest {
+        use std::fmt::Write as _;
+        let _ = write!(&mut out, "{b:02x}");
+    }
+    out
 }
 
 pub fn load_persisted_sources(app_data_dir: &Path) -> Vec<PersistedSource> {
@@ -47,7 +50,7 @@ pub fn save_persisted_sources(
 ) -> Result<(), AppError> {
     let path = app_data_dir.join(FONTES_FILE);
     let json = serde_json::to_vec_pretty(sources).map_err(|_| AppError::InvalidInput)?;
-    atomic_write(&path, &json)
+    atomic_write(&path, &json).map_err(AppError::from)
 }
 
 pub fn compute_source_id(canon_root: &Path) -> String {
@@ -420,6 +423,28 @@ mod tests {
         let _ = fs::remove_dir_all(&enx_root);
         let _ = fs::remove_dir_all(&t3_proj);
         let _ = fs::remove_dir_all(t3_only.parent().unwrap());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn discovery_skips_windows_junction() {
+        let root = temp_dir("junc-root");
+        let outside = temp_dir("junc-outside");
+        fs::write(outside.join("events.jsonl"), "{}\n").unwrap();
+        fs::create_dir_all(root.join("proj")).unwrap();
+        let junc_path = root.join("proj").join("run-junc");
+        let status = std::process::Command::new("cmd")
+            .args(["/c", "mklink", "/J"])
+            .args([&junc_path, &outside])
+            .status()
+            .unwrap();
+        assert!(status.success());
+
+        assert!(discover_runs("src1", &root).unwrap().is_empty());
+
+        let _ = fs::remove_dir(&junc_path);
+        let _ = fs::remove_dir_all(&root);
+        let _ = fs::remove_dir_all(&outside);
     }
 
     #[test]

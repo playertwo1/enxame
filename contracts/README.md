@@ -8,7 +8,8 @@ Fonte normativa dos campos: [event-v1.d.ts](event-v1.d.ts). O esquema JSON em `e
 - `packages/t3-adapter`: ESM puro. Traduz `state.json` + `board.jsonl` em eventos v1 **na memória**. Nunca escreve na pasta do swarm.
 - `packages/view-model`: ESM puro. Estado visual, grafo, filtros, alertas, exportação. Sem DOM.
 - `bin/enxame.mjs`: CLI. No instalador vira executável autônomo (sem Node externo).
-- `apps/desktop`: React + TypeScript + Vite em Tauri 2. O Rust só lê bytes de raízes autorizadas; quem interpreta é o JS acima.
+- `apps/desktop`: React + TypeScript + Vite em Tauri 2. O Rust do aplicativo só lê bytes de raízes autorizadas; quem interpreta ainda é o JS acima.
+- `crates/`: mesma validação, leitura e projeção em Rust, com `enxame.exe` só de leitura. O aplicativo passa a usá-la na P4; veja `docs/roadmap/painel/P1R.md`.
 
 ## Disco
 

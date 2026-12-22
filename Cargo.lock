@@ -835,11 +835,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "enxame-cli"
+version = "0.2.0"
+dependencies = [
+ "enxame-core",
+ "enxame-disk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "enxame-core"
+version = "0.2.0"
+dependencies = [
+ "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "enxame-desktop"
 version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
- "notify",
+ "enxame-disk",
  "serde",
  "serde_json",
  "sha2",
@@ -848,6 +867,15 @@ dependencies = [
  "tauri-plugin-dialog",
  "tauri-plugin-notification",
  "tauri-plugin-single-instance",
+]
+
+[[package]]
+name = "enxame-disk"
+version = "0.2.0"
+dependencies = [
+ "enxame-core",
+ "notify",
+ "serde",
  "windows-sys 0.101.0",
 ]
 
@@ -2852,6 +2880,8 @@ version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
+ "foldhash",
+ "indexmap 2.15.0",
  "itoa",
  "memchr",
  "serde",

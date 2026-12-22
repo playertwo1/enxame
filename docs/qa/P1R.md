@@ -1,6 +1,6 @@
 # P1R · Evidências
 
-Estado: a suíte existe e passa contra o JS. CP1R-L e CP1R seguem NOT_RUN, porque nada foi implementado em Rust.
+Estado: a leitura em Rust está pronta e equivale ao JS. CP1R-L ainda depende de P1R.4 e P1R.5. A escrita segue só no JS.
 
 ## P1R.1 · Suíte de conformidade
 
@@ -16,8 +16,24 @@ Nas entradas com diferença de diagnóstico aceita, a suíte exige a recusa e ad
 A lista descreve o JS como observado antes dessas correções. Vale a regra nova nos itens 10 e 21.
 
 - Data da observação: 22/12/2026, árvore de trabalho sobre `3f87d01`, Node 24.20.0, Windows 11.
-- A coluna JS foi executada em Node. A coluna Rust é inferência, ou leitura do código do crate quando marcada com [C].
+- A coluna JS foi executada em Node. A coluna Rust foi escrita antes da implementação: é inferência, ou leitura do código do crate quando marcada com [C].
 - `core/` equivale a `packages/core/src/`. Itens sobre T3 pertencem à P3.
+
+## P1R.2 e P1R.3 · Leitura em Rust
+
+Ambiente: Windows 11, 22/12/2026, árvore sobre `75f33ae`. Binário `enxame.exe` 0.2.0 em release, SHA-256 `dbf96f1e…de486d`.
+
+|Verificação|Comando|Resultado|
+|---|---|---|
+|Testes Rust|`cargo test --workspace`|60 aprovados: 41 no núcleo, 11 no disco, 8 no aplicativo|
+|Lint|`cargo clippy --workspace --all-targets -- -D warnings`|sem avisos|
+|Conformidade|`node conformance/run.mjs --etapa leitura -- enxame.exe`|117/117|
+|Aleatório, sementes 1 e 5|`node conformance/aleatorio.mjs --semente N -- enxame.exe`|100 mil eventos cada, 0 divergências|
+|Campos difíceis|roteiro avulso, 120 mil diários curtos com segredos, caminhos, Unicode, números e datas|só a diferença aceita do item 6|
+|JS|`npm test` e `tsc --noEmit`|32/32 e sem erro|
+|10 mil eventos, `inspect`|cinco medições, máquina ocupada|Rust 270–332 ms, Node 589–1.306 ms, mesma projeção|
+
+Não verificado: aplicativo aberto na tela após a mudança para o workspace, instalador, e argumento da CLI com Unicode inválido. As entradas 25 a 27 são da P3 e da P1R.4. CP1R.3 e CP1R.4 continuam abertos até o CP1R-L.
 
 ## Entradas de paridade
 
@@ -62,4 +78,12 @@ A lista descreve o JS como observado antes dessas correções. Vale a regra nova
 
 ## Diferenças aceitas
 
-Propostas, só no diagnóstico de entrada já recusada: itens 11, 15, 21 e 24. Confirmar em P1R.3.
+Confirmadas em P1R.3. Todas em entrada que os dois lados recusam:
+
+- Item 6: qualquer número fora da faixa de double, como `1e400`, dá `invalid` com seq nulo em Rust. No JS, `"v":1e400` dá `unsupported_version` e nos outros campos o seq aparece. Evita manter um leitor de JSON próprio.
+- Item 11: versão futura com surrogate isolado ou mais de 128 níveis dá `invalid`.
+- Item 15: o caminho do campo segue a ordem da entrada também para chave numérica.
+- Item 21: o Rust informa o número da linha que não é objeto; o JS informa `null`.
+- Item 24: acima de 128 níveis o seq vira nulo.
+
+Caso à parte: surrogate isolado num valor descartado por chave repetida é recusado em Rust e aceito no JS. Segue D1, que manda recusar em qualquer texto.

@@ -3,8 +3,8 @@ use crate::models::{
     WatchChangedEvent,
 };
 use crate::prefs;
-use crate::security::atomic_write;
 use crate::state::AppState;
+use enxame_disk::security::atomic_write;
 use std::path::PathBuf;
 use std::sync::mpsc;
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -123,7 +123,7 @@ pub fn watch(
 
     let mut watcher = state.watcher.lock().map_err(|_| AppError::WatchError)?;
     let emit_app = app.clone();
-    watcher.start_watch(source_id, generation, &root_dir, &rel_dir, kind, move |generation_num| {
+    let on_change = move |generation_num| {
         let _ = emit_app.emit_to(
             "main",
             WATCH_EVENT_NAME,
@@ -131,7 +131,10 @@ pub fn watch(
                 generation: generation_num,
             },
         );
-    })
+    };
+    watcher
+        .start_watch(source_id, generation, &root_dir, &rel_dir, kind, on_change)
+        .map_err(AppError::from)
 }
 
 #[tauri::command(rename_all = "camelCase")]

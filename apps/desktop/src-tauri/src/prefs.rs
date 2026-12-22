@@ -1,5 +1,5 @@
 use crate::models::{AppError, Prefs};
-use crate::security::atomic_write;
+use enxame_disk::security::atomic_write;
 use std::fs;
 use std::path::Path;
 
@@ -16,7 +16,7 @@ pub fn load_prefs(app_data_dir: &Path) -> Prefs {
 pub fn save_prefs(app_data_dir: &Path, prefs: &Prefs) -> Result<(), AppError> {
     let path = app_data_dir.join(PREFS_FILE);
     let json = serde_json::to_vec_pretty(prefs).map_err(|_| AppError::InvalidInput)?;
-    atomic_write(&path, &json)
+    atomic_write(&path, &json).map_err(AppError::from)
 }
 
 #[cfg(test)]
@@ -56,9 +56,11 @@ mod tests {
     #[test]
     fn save_and_reload_prefs_atomically() {
         let dir = make_temp_dir("roundtrip");
-        let mut prefs = Prefs::default();
-        prefs.notifications = false;
-        prefs.read_alerts = vec!["a1".into(), "a2".into()];
+        let prefs = Prefs {
+            notifications: false,
+            read_alerts: vec!["a1".into(), "a2".into()],
+            ..Prefs::default()
+        };
         save_prefs(&dir, &prefs).unwrap();
 
         let loaded = load_prefs(&dir);

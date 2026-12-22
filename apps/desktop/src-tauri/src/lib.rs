@@ -1,24 +1,20 @@
 mod commands;
 mod models;
 mod prefs;
-mod reader;
-mod security;
 mod sources;
 mod state;
-mod watcher;
 
 use crate::state::AppState;
 use tauri::Manager;
 use tauri::webview::{NewWindowResponse, WebviewWindowBuilder};
 
 fn is_app_url(url: &tauri::Url, dev_url: Option<&tauri::Url>) -> bool {
-    if let Some(dev) = dev_url {
-        if url.scheme() == dev.scheme()
-            && url.host_str() == dev.host_str()
-            && url.port_or_known_default() == dev.port_or_known_default()
-        {
-            return true;
-        }
+    if let Some(dev) = dev_url
+        && url.scheme() == dev.scheme()
+        && url.host_str() == dev.host_str()
+        && url.port_or_known_default() == dev.port_or_known_default()
+    {
+        return true;
     }
 
     match url.scheme() {

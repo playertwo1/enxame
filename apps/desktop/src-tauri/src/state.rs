@@ -1,12 +1,14 @@
 use crate::models::{AppError, Batch, FileKind, Prefs, RunKind, RunRef, SourceRoot};
 use crate::prefs;
-use crate::reader::{FileIdentityTracker, read_run_batch};
-use crate::security::validate_root_dir;
 use crate::sources::{
-    AuthorizedSource, DiscoveredRun, PersistedSource, build_source_root, compute_source_id,
-    discover_runs, load_persisted_sources, save_persisted_sources,
+    AuthorizedSource, PersistedSource, build_source_root, compute_source_id, discover_runs,
+    load_persisted_sources, save_persisted_sources,
 };
-use crate::watcher::WatchManager;
+use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
+use enxame_disk::DiscoveredRun;
+use enxame_disk::reader::{FileIdentityTracker, read_run_batch};
+use enxame_disk::security::validate_root_dir;
+use enxame_disk::watcher::WatchManager;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -80,11 +82,9 @@ impl SourcesState {
         };
         let root = build_source_root(&auth);
         self.sources.push(auth);
-        if !ephemeral {
-            if let Err(err) = self.persist(app_data_dir) {
-                self.sources.pop();
-                return Err(err);
-            }
+        if !ephemeral && let Err(err) = self.persist(app_data_dir) {
+            self.sources.pop();
+            return Err(err);
         }
         Ok(root)
     }
@@ -105,11 +105,9 @@ impl SourcesState {
             .ok_or(AppError::SourceNotFound)?;
 
         let removed = self.sources.remove(idx);
-        if !removed.ephemeral {
-            if let Err(err) = self.persist(app_data_dir) {
-                self.sources.insert(idx, removed);
-                return Err(err);
-            }
+        if !removed.ephemeral && let Err(err) = self.persist(app_data_dir) {
+            self.sources.insert(idx, removed);
+            return Err(err);
         }
         self.listed_runs.retain(|(sid, _), _| sid != source_id);
         self.tracker.remove_source(source_id);
@@ -153,7 +151,15 @@ impl SourcesState {
             .cloned()
             .ok_or(AppError::InvalidRunKey)?;
 
-        read_run_batch(&run, file, offset, max_bytes, &mut self.tracker)
+        let batch = read_run_batch(&run, file, offset, max_bytes, &mut self.tracker)?;
+        Ok(Batch {
+            base64: BASE64.encode(&batch.bytes),
+            offset: batch.offset,
+            next_offset: batch.next_offset,
+            size: batch.size,
+            modified_ms: batch.modified_ms,
+            fingerprint: batch.fingerprint,
+        })
     }
 
     pub fn resolve_watch_target(
@@ -185,10 +191,10 @@ impl AppState {
         let mut sources = SourcesState::load_from_disk(&app_data_dir);
 
         #[cfg(debug_assertions)]
-        if let Some(test_dir) = std::env::var_os("ENXAME_TEST_SOURCE") {
-            if !test_dir.is_empty() {
-                let _ = sources.add_source(&app_data_dir, Path::new(&test_dir), true);
-            }
+        if let Some(test_dir) = std::env::var_os("ENXAME_TEST_SOURCE")
+            && !test_dir.is_empty()
+        {
+            let _ = sources.add_source(&app_data_dir, Path::new(&test_dir), true);
         }
 
         let loaded_prefs = prefs::load_prefs(&app_data_dir);

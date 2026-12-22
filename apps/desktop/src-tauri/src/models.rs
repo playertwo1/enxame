@@ -1,5 +1,8 @@
+use enxame_disk::DiskError;
 use serde::{Deserialize, Serialize};
 use std::fmt;
+
+pub use enxame_disk::{FileKind, RunKind};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AppError {
@@ -28,6 +31,20 @@ impl AppError {
             Self::WatchError => "watch_error",
             Self::DialogError => "dialog_error",
             Self::NotificationError => "notification_error",
+        }
+    }
+}
+
+impl From<DiskError> for AppError {
+    fn from(error: DiskError) -> Self {
+        match error {
+            DiskError::SourceNotFound => Self::SourceNotFound,
+            DiskError::InvalidFile => Self::InvalidFile,
+            DiskError::SymlinkRejected => Self::SymlinkRejected,
+            DiskError::PathTraversal => Self::PathTraversal,
+            DiskError::InvalidInput => Self::InvalidInput,
+            DiskError::Io => Self::Io,
+            DiskError::WatchError => Self::WatchError,
         }
     }
 }
@@ -62,23 +79,6 @@ pub struct SourceRoot {
     pub kind: SourceKind,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum RunKind {
-    Enxame,
-    #[serde(rename = "t3-swarm")]
-    T3Swarm,
-}
-
-impl RunKind {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Enxame => "enxame",
-            Self::T3Swarm => "t3-swarm",
-        }
-    }
-}
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RunRef {
@@ -88,24 +88,6 @@ pub struct RunRef {
     pub run_id: String,
     pub size_bytes: u64,
     pub modified_ms: u64,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum FileKind {
-    Events,
-    State,
-    Board,
-}
-
-impl FileKind {
-    pub fn file_name(self) -> &'static str {
-        match self {
-            Self::Events => "events.jsonl",
-            Self::State => "state.json",
-            Self::Board => "board.jsonl",
-        }
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

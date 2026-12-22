@@ -1,6 +1,6 @@
 # Painel do Enxame · 20/12/2026
 
-P0 e P1 concluídas. Backend em Rust decidido em 22/12/2026 e ainda não implementado, com a troca descrita em [P1R](painel/P1R.md). Acompanhar trabalho real sem tornar o aplicativo obrigatório. Suspender a distribuição se houver vazamento ou aprovação sem prova.
+P0 e P1 concluídas. Backend em Rust decidido em 22/12/2026. A leitura já existe em Rust e a escrita ainda é do JS, com a troca descrita em [P1R](painel/P1R.md). Acompanhar trabalho real sem tornar o aplicativo obrigatório. Suspender a distribuição se houver vazamento ou aprovação sem prova.
 
 [Estudo](foxswarm.md) · [Prompt AGY](AGY.md) · [Arte](../arte/README.md)
 
@@ -8,7 +8,7 @@ P0 e P1 concluídas. Backend em Rust decidido em 22/12/2026 e ainda não impleme
 |---|---|---|
 |[P0 · Contrato de eventos](painel/P0.md)|—|Concluída|
 |[P1 · Diário local](painel/P1.md)|CP0|Concluída|
-|[P1R · Núcleo Rust](painel/P1R.md)|CP1|Pendente|
+|[P1R · Núcleo Rust](painel/P1R.md)|CP1|Em andamento|
 |[P2 · Skill Enxame](painel/P2.md)|CP1|Pendente|
 |[P3 · Ponte T3 Swarm](painel/P3.md)|CP1R-L|Pendente|
 |[P4 · Aplicativo Windows](painel/P4.md)|CP1R-L, CP3|Pendente|

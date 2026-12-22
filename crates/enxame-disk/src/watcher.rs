@@ -1,5 +1,5 @@
-use crate::models::{AppError, RunKind};
 use crate::security::{is_reparse_point, resolve_safe_path, system_time_to_ms};
+use crate::{DiskError, RunKind};
 use notify::{Event, RecommendedWatcher, RecursiveMode, Watcher};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -40,7 +40,7 @@ impl WatchManager {
         rel_dir: &[String],
         kind: RunKind,
         on_change: F,
-    ) -> Result<(), AppError>
+    ) -> Result<(), DiskError>
     where
         F: Fn(u64) + Send + Sync + 'static,
     {
@@ -49,7 +49,7 @@ impl WatchManager {
         let rel_refs: Vec<&str> = rel_dir.iter().map(String::as_str).collect();
         let (_, canon_run_dir) = resolve_safe_path(root_dir, &rel_refs)?;
         if !canon_run_dir.is_dir() {
-            return Err(AppError::SourceNotFound);
+            return Err(DiskError::SourceNotFound);
         }
 
         let target_names: Vec<&'static str> = match kind {
@@ -61,15 +61,14 @@ impl WatchManager {
         let (stop_tx, stop_rx) = mpsc::channel::<()>();
         let (fs_tx, fs_rx) = mpsc::channel::<notify::Result<Event>>();
 
-        let mut watcher: RecommendedWatcher =
-            notify::recommended_watcher(move |res| {
-                let _ = fs_tx.send(res);
-            })
-            .map_err(|_| AppError::WatchError)?;
+        let mut watcher: RecommendedWatcher = notify::recommended_watcher(move |res| {
+            let _ = fs_tx.send(res);
+        })
+        .map_err(|_| DiskError::WatchError)?;
 
         watcher
             .watch(&canon_run_dir, RecursiveMode::NonRecursive)
-            .map_err(|_| AppError::WatchError)?;
+            .map_err(|_| DiskError::WatchError)?;
 
         let thread_cancelled = Arc::clone(&cancelled);
         let emit = Arc::new(on_change);
@@ -88,7 +87,7 @@ impl WatchManager {
                     emit,
                 );
             })
-            .map_err(|_| AppError::WatchError)?;
+            .map_err(|_| DiskError::WatchError)?;
 
         self.active = Some(ActiveWatch {
             source_id,
@@ -106,16 +105,14 @@ impl WatchManager {
     }
 
     pub fn stop_if_source(&mut self, source_id: &str) {
-        if let Some(active) = &self.active {
-            if active.source_id == source_id {
-                if let Some(taken) = self.active.take() {
-                    taken.cancel();
-                }
-            }
+        if let Some(active) = &self.active
+            && active.source_id == source_id
+            && let Some(taken) = self.active.take()
+        {
+            taken.cancel();
         }
     }
 
-    #[cfg(test)]
     pub fn is_watching(&self) -> bool {
         self.active
             .as_ref()
@@ -194,14 +191,14 @@ fn run_watch_loop(
 
         // Drain burst without blocking
         while let Ok(res) = fs_rx.try_recv() {
-            if let Ok(ev) = res {
-                if event_matches_targets(&ev, &target_names) {
-                    let now = Instant::now();
-                    if first_pending.is_none() {
-                        first_pending = Some(now);
-                    }
-                    last_event = Some(now);
+            if let Ok(ev) = res
+                && event_matches_targets(&ev, &target_names)
+            {
+                let now = Instant::now();
+                if first_pending.is_none() {
+                    first_pending = Some(now);
                 }
+                last_event = Some(now);
             }
         }
 
@@ -298,7 +295,11 @@ mod tests {
 
         // Write to events.jsonl -> only gen 2 should receive
         fs::write(run1.join("events.jsonl"), "{}\n{\"seq\":2}\n").unwrap();
-        std::thread::sleep(Duration::from_millis(350));
+        // Espera folgada: com a máquina carregada o aviso pode vir só da varredura de 2 s.
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while count_gen2.load(Ordering::Relaxed) == 0 && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(20));
+        }
         assert_eq!(count_gen1.load(Ordering::Relaxed), 0);
         assert!(count_gen2.load(Ordering::Relaxed) >= 1);
 

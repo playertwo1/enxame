@@ -1,6 +1,6 @@
 # P1R · Núcleo Rust
 
-Pendente · Pré-requisitos CP1 · [Índice](../painel.md)
+Em andamento · Pré-requisitos CP1 · [Índice](../painel.md)
 
 Área prevista em crates/enxame-core, crates/enxame-disk, crates/enxame-cli e conformance/. Decisão do dono em 22/12/2026: o backend é Rust. P0 e P1 continuam concluídas para o JS. A prova delas não vale para o binário novo e é refeita aqui.
 
@@ -31,8 +31,8 @@ enxame-core não acessa disco, relógio ou Tauri. Recebe bytes e o instante atua
 
 - [x] P1R.0 Auditar e versionar apps/desktop, packages/t3-adapter e packages/view-model. Sem isso não há referência para comparar nem retorno.
 - [x] P1R.1 Criar conformance/run.mjs, que recebe o comando a testar e casos declarativos com entrada, saída e arquivos esperados. Rodar primeiro contra o JS. Reaproveitar contracts/fixtures e os testes de packages/. Marcar contracts/fixtures como -text no .gitattributes.
-- [ ] P1R.2 Criar workspace Cargo na raiz e os três crates, com versões fixas e CARGO_TARGET_DIR respeitado. Levar security.rs, reader.rs e watcher.rs para enxame-disk e unificar a regra de caminhos, inclusive recusa de hard link.
-- [ ] P1R.3 Portar validação, leitor e projeção. Entregar enxame.exe só de leitura, com inspect, replay, list, version e um subcomando interno de conformidade fora da ajuda. Cobrir as [28 entradas de paridade](../../qa/P1R.md) e uma fixture por código de rejeição.
+- [x] P1R.2 Criar workspace Cargo na raiz e os três crates, com versões fixas e CARGO_TARGET_DIR respeitado. Levar security.rs, reader.rs e watcher.rs para enxame-disk e unificar a regra de caminhos, inclusive recusa de hard link.
+- [x] P1R.3 Portar validação, leitor e projeção. Entregar enxame.exe só de leitura, com inspect, replay, list, version e um subcomando interno de conformidade fora da ajuda. Cobrir as [28 entradas de paridade](../../qa/P1R.md) e uma fixture por código de rejeição.
 - [ ] P1R.4 Portar as derivações puras: estado visual, presença, revisão, grafo, próxima tarefa, alertas, resumo, filtro e página do histórico. Contrato: testes de packages/view-model. Transições, layout e cursor pausado ficam no frontend.
 - [ ] P1R.5 Gerar os tipos TypeScript a partir do Rust com ts-rs, inteiros como number. Falhar o teste local se o arquivo gerado divergir. Aposentar contracts/event-v1.d.ts, passar contracts/event-v1.schema.json a fonte do esquema e reescrever contracts/README.md.
 
@@ -55,7 +55,7 @@ Registrar aqui comando, ambiente, resultado, artefato e revisão Git. Estado ini
 
 ### Riscos de paridade
 
-Os que mais afetam decisão. A lista completa está em [docs/qa/P1R.md](../../qa/P1R.md). Comportamento do JS observado em Node 24.20.0. O lado Rust ainda não foi executado.
+Os que mais afetam decisão. A lista completa está em [docs/qa/P1R.md](../../qa/P1R.md). Comportamento do JS observado em Node 24.20.0. O lado Rust foi executado em P1R.3.
 
 |Entrada|JS|Cuidado em Rust|
 |---|---|---|
@@ -69,7 +69,7 @@ Os que mais afetam decisão. A lista completa está em [docs/qa/P1R.md](../../qa
 |BOM|recusado no diário, aceito no stdin|Remover só no stdin|
 |list|ordem de localeCompare|Congelar em chave ASCII fixa|
 
-Podem diferir só no diagnóstico de entrada já recusada, com registro em docs/qa/P1R.md: versão futura malformada, chave numérica fora do contrato, linha que não é objeto e aninhamento acima de 128 níveis.
+Podem diferir só no diagnóstico de entrada já recusada, com registro em docs/qa/P1R.md: versão futura malformada, `v` fora da faixa de double, chave numérica fora do contrato, linha que não é objeto e aninhamento acima de 128 níveis.
 
 ### Ensaios obrigatórios
 
