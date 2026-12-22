@@ -5,8 +5,8 @@ Objetivo: entregar P0–P9 e P1R do [roadmap](painel.md) como aplicativo Windows
 ## Estado
 
 - Branch: `feat/enxame-desktop` (base `12ab908`)
-- Fase atual: P2 em aberto. P1R em andamento, com P1R.0 a P1R.3 concluídas
-- Próxima ação: P1R.4, derivações puras em Rust. Em paralelo, fechar P2
+- Fase atual: P2 em aberto. P1R em andamento, com P1R.0 a P1R.4 concluídas
+- Próxima ação: P1R.5, tipos TypeScript gerados do Rust, e depois CP1R-L. Em paralelo, fechar P2
 - Checkpoints aprovados: CP0 e CP1, ambos para a implementação em JS
 - `apps/desktop`, `packages/t3-adapter` e `packages/view-model` auditados e versionados em 22/12/2026: tipos sem erro, 11/11 testes Rust, 11/11 de interface e busca de segredos limpa. Sem revisão linha a linha
 
@@ -65,7 +65,7 @@ Limites da comparação: nada foi medido dentro do WebView2. Leptos e Dioxus nã
 
 - 20/12/2026, 14h15: Grok 0% semanal e Claude 7%. Implementação em Codex `gpt-6.2-sol` e Antigravity `gemini-4-hydrogen`.
 - 22/12/2026: o dono pediu só Claude, em Opus 5.6 com esforço medium. Única conta Claude habilitada no T3: `claudeAgent`. Fable 5.2 exige créditos à parte e não foi usado.
-- 22/12/2026, P1R.2 e P1R.3: o dono pediu subagentes Claude mais baratos. Pedido `claude-haiku-5-5` medium em `claudeAgent`; o T3 informou execução em `claude-sonnet-5-6`.
+- 22/12/2026, P1R.2 a P1R.4: o dono pediu subagentes Claude mais baratos. Pedido `claude-haiku-5-5` medium em `claudeAgent`; o T3 informou execução em `claude-sonnet-5-6`.
 - Consultar `quota_suggest_target` antes de cada delegação. Auditoria e integração com o coordenador.
 
 ## Problemas e soluções

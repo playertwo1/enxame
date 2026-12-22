@@ -1,6 +1,6 @@
 # P1R · Evidências
 
-Estado: a leitura em Rust está pronta e equivale ao JS. CP1R-L ainda depende de P1R.4 e P1R.5. A escrita segue só no JS.
+Estado: a leitura em Rust está pronta e equivale ao JS. As derivações também. CP1R-L ainda depende de P1R.5. A escrita segue só no JS.
 
 ## P1R.1 · Suíte de conformidade
 
@@ -34,6 +34,27 @@ Ambiente: Windows 11, 22/12/2026, árvore sobre `75f33ae`. Binário `enxame.exe`
 |10 mil eventos, `inspect`|cinco medições, máquina ocupada|Rust 270–332 ms, Node 589–1.306 ms, mesma projeção|
 
 Não verificado: aplicativo aberto na tela após a mudança para o workspace, instalador, e argumento da CLI com Unicode inválido. As entradas 25 a 27 são da P3 e da P1R.4. CP1R.3 e CP1R.4 continuam abertos até o CP1R-L.
+
+## P1R.4 · Derivações em Rust
+
+Em `enxame_core::view`: estado visual, presença, revisão, grafo, próxima tarefa, alertas, notificação, resumo e histórico. Windows 11, 22/12/2026, árvore sobre `631a585`, binário SHA-256 `d6cd48f8…6d4b97`.
+
+|Verificação|Comando|Resultado|
+|---|---|---|
+|Testes Rust|`cargo test --workspace`|71 aprovados, 11 novos|
+|Lint e formato|`cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --check` em `crates/`|sem avisos|
+|Derivações JS × Rust, sementes 1 a 6|`node conformance/derivacoes.mjs --semente N --diarios 4000 -- enxame.exe`|24.048 diários, 18 estados visuais, 0 divergências|
+|Defeito plantado no comparador|página com um item a mais; relógio com 1 ms a mais|os dois acusados|
+|Conformidade e aleatório|117 casos; semente 6|117/117 e 0 divergências|
+|JS|`npm test`|32/32|
+
+Diferenças por escolha:
+
+- O nó do grafo não leva a tarefa inteira. A tela a encontra por `taskId`.
+- O histórico ganha página: `until` corta antes de contar, `before` e `limit` não mudam os totais. O JS devolve tudo.
+- O núcleo não lê relógio. Sem instante informado usa `run.updatedAt`.
+
+Ficam no frontend: transições, layout, cursor pausado e espera de reconexão. O comparador não alcança ciclo nem dependência de si mesma, que o redutor recusa. Esses casos estão em `crates/enxame-core/tests/view.rs`, com valores tirados do JS. O aplicativo ainda usa o view-model em JS até a P4.
 
 ## Entradas de paridade
 

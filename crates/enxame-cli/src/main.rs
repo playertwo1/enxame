@@ -1,9 +1,17 @@
 //! CLI `enxame`, só leitura. Referência de comportamento: `bin/enxame.mjs`.
 
+use enxame_core::view::alerts::{Alert, Notification, Prefs, alerts, should_notify};
+use enxame_core::view::graph::{Graph, ReviewState, graph, next_eligible, review_status};
+use enxame_core::view::timeline::{Filters, Page, Timeline, timeline};
+use enxame_core::view::updated_ms;
+use enxame_core::view::visual::{
+    Presence, SourceHealth, VisualStateInfo, actor_state, presence, task_state,
+};
 use enxame_core::{LineDecoder, ReadState, Reader, RunView};
 use enxame_disk::journal::{self, Error, RunId};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
+use std::collections::HashSet;
 use std::io::{self, BufRead, Write};
 use std::process::ExitCode;
 
@@ -86,7 +94,7 @@ fn run() -> Result<String, Error> {
     };
     let allowed: &[&str] = match command.as_str() {
         "help" | "--help" | "-h" => return Ok(HELP.to_owned()),
-        "version" | "conformidade" => &[],
+        "version" | "conformidade" | "derivacoes" => &[],
         "inspect" => &["--project", "--run"],
         "replay" => &["--project", "--run", "--at"],
         "list" => &["--project"],
@@ -115,6 +123,7 @@ fn run() -> Result<String, Error> {
     match command.as_str() {
         "version" => line(&json!({ "ok": true, "version": env!("CARGO_PKG_VERSION") })),
         "conformidade" => conformance(),
+        "derivacoes" => derivations(),
         "list" => {
             let runs = journal::list(&journal::default_root(), flag("--project"))?;
             line(&json!({ "ok": true, "runs": runs }))
@@ -175,6 +184,86 @@ fn conformance() -> Result<String, Error> {
         print(&output).map_err(internal)?;
     }
     Ok(String::new())
+}
+
+/// Pedido de `derivacoes`, um por linha.
+#[derive(Deserialize)]
+struct Query {
+    diario: String,
+    agora: Option<i64>,
+    #[serde(default)]
+    resolvidos: HashSet<String>,
+    #[serde(default)]
+    lidos: HashSet<String>,
+    #[serde(default)]
+    avisados: HashSet<String>,
+    prefs: Prefs,
+    #[serde(default)]
+    filtros: Filters,
+    #[serde(default)]
+    pagina: Page,
+}
+
+#[derive(Serialize)]
+struct Derived<'a> {
+    presencas: Vec<Presence>,
+    /// Por ator: fonte ok, reconectando e perdida.
+    atores: Vec<[VisualStateInfo; 3]>,
+    tarefas: Vec<[VisualStateInfo; 3]>,
+    revisoes: Vec<ReviewState>,
+    grafo: Graph,
+    proxima: Option<String>,
+    alertas: Vec<Alert>,
+    notificar: Vec<Notification>,
+    historico: Timeline<'a>,
+}
+
+/// Uso interno da comparação com o view-model JS: um pedido por linha, uma resposta por linha.
+fn derivations() -> Result<String, Error> {
+    let internal = |_| Error { code: "E_INTERNAL" };
+    for input in io::stdin().lock().lines() {
+        let output = derive(&input.map_err(internal)?).unwrap_or_else(|error| failure(error.code));
+        print(&output).map_err(internal)?;
+    }
+    Ok(String::new())
+}
+
+/// Linha de resposta; `null` quando o diário não tem execução.
+fn derive(input: &str) -> Result<String, Error> {
+    const HEALTH: [SourceHealth; 3] = [
+        SourceHealth::Ok,
+        SourceHealth::Reconnecting,
+        SourceHealth::Lost,
+    ];
+    let query: Query = serde_json::from_str(input).map_err(|_| usage())?;
+    let bytes = unhex(&query.diario).ok_or_else(usage)?;
+    let mut reader = Reader::default();
+    reader.push(LineDecoder::default().push(&bytes));
+    let state = reader.state();
+    let Some(run) = &state.run else {
+        return line(&());
+    };
+    let now = query.agora.unwrap_or_else(|| updated_ms(run));
+    let found = alerts(run, &query.resolvidos, &query.lidos);
+    line(&Derived {
+        presencas: run.actors.iter().map(|a| presence(run, a, now)).collect(),
+        atores: run
+            .actors
+            .iter()
+            .map(|a| HEALTH.map(|health| actor_state(run, a, health, query.agora)))
+            .collect(),
+        tarefas: run
+            .tasks
+            .iter()
+            .map(|t| HEALTH.map(|health| task_state(run, t, health, query.agora)))
+            .collect(),
+        revisoes: run.tasks.iter().map(review_status).collect(),
+        grafo: graph(run),
+        proxima: next_eligible(run).map(|t| t.task_id.clone()),
+        notificar: should_notify(&query.avisados, &found, &query.prefs),
+        alertas: found,
+        historico: timeline(&state.events, Some(run), &query.filtros, &query.pagina),
+    })
 }
 
 fn unhex(text: &str) -> Option<Vec<u8>> {

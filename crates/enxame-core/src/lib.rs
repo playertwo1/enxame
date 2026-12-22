@@ -5,6 +5,7 @@ mod json;
 mod reader;
 mod reducer;
 mod validation;
+pub mod view;
 
 pub use json::{canonical, parse_json};
 pub use reader::{Issue, Line, LineDecoder, LineError, ReadState, Reader};

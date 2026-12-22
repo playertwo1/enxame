@@ -33,7 +33,7 @@ enxame-core não acessa disco, relógio ou Tauri. Recebe bytes e o instante atua
 - [x] P1R.1 Criar conformance/run.mjs, que recebe o comando a testar e casos declarativos com entrada, saída e arquivos esperados. Rodar primeiro contra o JS. Reaproveitar contracts/fixtures e os testes de packages/. Marcar contracts/fixtures como -text no .gitattributes.
 - [x] P1R.2 Criar workspace Cargo na raiz e os três crates, com versões fixas e CARGO_TARGET_DIR respeitado. Levar security.rs, reader.rs e watcher.rs para enxame-disk e unificar a regra de caminhos, inclusive recusa de hard link.
 - [x] P1R.3 Portar validação, leitor e projeção. Entregar enxame.exe só de leitura, com inspect, replay, list, version e um subcomando interno de conformidade fora da ajuda. Cobrir as [28 entradas de paridade](../../qa/P1R.md) e uma fixture por código de rejeição.
-- [ ] P1R.4 Portar as derivações puras: estado visual, presença, revisão, grafo, próxima tarefa, alertas, resumo, filtro e página do histórico. Contrato: testes de packages/view-model. Transições, layout e cursor pausado ficam no frontend.
+- [x] P1R.4 Portar as derivações puras: estado visual, presença, revisão, grafo, próxima tarefa, alertas, resumo, filtro e página do histórico. Contrato: testes de packages/view-model. Transições, layout e cursor pausado ficam no frontend.
 - [ ] P1R.5 Gerar os tipos TypeScript a partir do Rust com ts-rs, inteiros como number. Falhar o teste local se o arquivo gerado divergir. Aposentar contracts/event-v1.d.ts, passar contracts/event-v1.schema.json a fonte do esquema e reescrever contracts/README.md.
 
 ### CP1R-L
