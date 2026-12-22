@@ -24,13 +24,13 @@ enxame-core não acessa disco, relógio ou Tauri. Recebe bytes e o instante atua
 
 |Nº|Decisão|Onde se aplica|
 |---|---|---|
-|D1|Recusar surrogate isolado (\ud800) em qualquer texto. O JS aceitava, serde_json recusa e String não representa. Um diário antigo com esse texto para naquele evento|JS corrigido e Rust em P1R.3|
+|D1|Recusar surrogate isolado (\ud800) em qualquer texto. O JS aceitava, serde_json recusa e String não representa. Um diário antigo com esse texto para naquele evento|JS corrigido em P1R.1. Rust em P1R.3|
 |D2|Eliminar snapshot.json. O cache v1 aceita projeção errada se os hashes forem coerentes. Em 10 mil eventos, inspect no Node passa de 25–49 ms para 225–417 ms|Rust nunca lê nem grava. Remover do JS em P1R.6|
 
 ## Etapa A · Leitura
 
 - [x] P1R.0 Auditar e versionar apps/desktop, packages/t3-adapter e packages/view-model. Sem isso não há referência para comparar nem retorno.
-- [ ] P1R.1 Criar conformance/run.mjs, que recebe o comando a testar e casos declarativos com entrada, saída e arquivos esperados. Rodar primeiro contra o JS. Reaproveitar contracts/fixtures e os testes de packages/. Marcar contracts/fixtures como -text no .gitattributes.
+- [x] P1R.1 Criar conformance/run.mjs, que recebe o comando a testar e casos declarativos com entrada, saída e arquivos esperados. Rodar primeiro contra o JS. Reaproveitar contracts/fixtures e os testes de packages/. Marcar contracts/fixtures como -text no .gitattributes.
 - [ ] P1R.2 Criar workspace Cargo na raiz e os três crates, com versões fixas e CARGO_TARGET_DIR respeitado. Levar security.rs, reader.rs e watcher.rs para enxame-disk e unificar a regra de caminhos, inclusive recusa de hard link.
 - [ ] P1R.3 Portar validação, leitor e projeção. Entregar enxame.exe só de leitura, com inspect, replay, list, version e um subcomando interno de conformidade fora da ajuda. Cobrir as [28 entradas de paridade](../../qa/P1R.md) e uma fixture por código de rejeição.
 - [ ] P1R.4 Portar as derivações puras: estado visual, presença, revisão, grafo, próxima tarefa, alertas, resumo, filtro e página do histórico. Contrato: testes de packages/view-model. Transições, layout e cursor pausado ficam no frontend.
@@ -49,7 +49,7 @@ Suíte de leitura e derivações aprovada em JS e Rust, CP1R.3 e CP1R.4 aprovado
 
 ## CP1R
 
-Suíte completa aprovada nos dois lados, escrita mista sem perda e CP1.1 a CP1.3 refeitos com enxame.exe. Sem snapshot, CP1.3 passa a exigir append durável ou recusado com disco cheio e replay equivalente. Projeção igual em modo sombra em ao menos cinco diários gerados pelos ensaios da P2, pois esta máquina ainda não tem diários de uso. Libera P7 e, por ela, P8.
+Suíte completa aprovada nos dois lados, escrita mista sem perda e CP1.1 a CP1.3 refeitos com enxame.exe. Sem snapshot, CP1.3 passa a exigir append durável ou recusado com disco cheio e replay equivalente. O teste misto, a morte com lock preso e a recuperação cruzada entram em P1R.6, pois precisam dos dois binários. Projeção igual em modo sombra em ao menos cinco diários gerados pelos ensaios da P2, pois esta máquina ainda não tem diários de uso. Libera P7 e, por ela, P8.
 
 Registrar aqui comando, ambiente, resultado, artefato e revisão Git. Estado inicial NOT_RUN.
 

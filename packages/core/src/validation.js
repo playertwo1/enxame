@@ -138,7 +138,7 @@ function invalid(rule, value, path) {
       if (typeof value !== 'boolean') return path;
       break;
     case 'string': {
-      if (typeof value !== 'string') return path;
+      if (typeof value !== 'string' || !value.isWellFormed()) return path;
       if (rule.pattern && !matches(rule.pattern, value)) return path;
       if (rule.not && matches(rule.not.pattern, value)) return path;
       if (rule.maxLength) {

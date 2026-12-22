@@ -5,8 +5,8 @@ Objetivo: entregar P0–P9 e P1R do [roadmap](painel.md) como aplicativo Windows
 ## Estado
 
 - Branch: `feat/enxame-desktop` (base `12ab908`)
-- Fase atual: P2 em aberto. P1R planejada, sem código
-- Próxima ação: executar P1R.1 e fechar P2
+- Fase atual: P2 em aberto. P1R iniciada, com P1R.0 e P1R.1 concluídas
+- Próxima ação: P1R.2, workspace Cargo e crates. Em paralelo, fechar P2
 - Checkpoints aprovados: CP0 e CP1, ambos para a implementação em JS
 - `apps/desktop`, `packages/t3-adapter` e `packages/view-model` auditados e versionados em 22/12/2026: tipos sem erro, 11/11 testes Rust, 11/11 de interface e busca de segredos limpa. Sem revisão linha a linha
 
@@ -69,7 +69,8 @@ Limites da comparação: nada foi medido dentro do WebView2. Leptos e Dioxus nã
 
 ## Problemas e soluções
 
-- `npm test` em 22/12/2026: uma falha em duas execuções completas, sem o nome do teste no log. A repetição passou 32/32 em 98 s, e por arquivo também. Suspeita não confirmada: limites de tempo em `core.test.mjs:99` (1.000 ms) e `view-model.test.mjs:216` (50 ms) com a máquina ocupada. Guardar sempre o log completo.
+- `npm test` falhava às vezes em `view-model.test.mjs`: uma medição a frio contra 50 ms (observados 65 e 70 ms com a máquina ocupada). Corrigido em 22/12/2026 com a melhor de até 30 medições e o mesmo limite.
+- A suíte de conformidade achou uma linha do diário em forma de lista aceita em silêncio por `inspect`. Corrigido no JS em 22/12/2026.
 - Defeito provável em `session.ts`: trocar de execução durante a leitura pode deixar dois laços ativos. Não reproduzido. Coberto por CP4.4.
 
 ## Pendências externas

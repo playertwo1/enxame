@@ -2,7 +2,7 @@ import * as defaultFs from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join, relative, resolve, isAbsolute } from 'node:path';
-import { canonical, createLineDecoder, createReader, LIMITS, validateEvent } from '../index.js';
+import { canonical, createLineDecoder, createReader, LIMITS, parseJson, validateEvent } from '../index.js';
 import { isDiskId } from '../validation.js';
 import { withLock } from './lock.js';
 import { error } from './errors.js';
@@ -66,7 +66,8 @@ function readState(bytes, identity) {
       }
       return { reader, state, tail: decoder.tail };
     }
-    reader.push(event);
+    // Em lista: uma linha que seja um array é um evento inválido, não um lote.
+    reader.push([event]);
   }
   return { reader, state: reader.state, tail: decoder.tail };
 }
@@ -83,7 +84,7 @@ function eventLine(event) {
 export function parsePayload(bytes) {
   if (Buffer.byteLength(bytes) > LIMITS.lineBytes) throw error('E_TOO_LARGE');
   try {
-    return JSON.parse(typeof bytes === 'string' ? bytes : new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    return parseJson(typeof bytes === 'string' ? bytes : new TextDecoder('utf-8', { fatal: true }).decode(bytes));
   } catch {
     throw error('E_INVALID');
   }

@@ -14,6 +14,20 @@ export function canonical(value) {
   return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';
 }
 
+function wellFormed(value) {
+  if (typeof value === 'string') return value.isWellFormed();
+  if (value === null || typeof value !== 'object') return true;
+  return Object.entries(value).every(([key, item]) => key.isWellFormed() && wellFormed(item));
+}
+
+/** JSON.parse que recusa surrogate isolado: UTF-8 não o representa e o núcleo Rust também recusa. */
+export function parseJson(text) {
+  const value = JSON.parse(text);
+  // Sem escape de surrogate no texto não há o que procurar.
+  if (/\\u[dD][89a-fA-F]/.test(text) && !wellFormed(value)) throw new SyntaxError('Surrogate isolado');
+  return value;
+}
+
 /** Decode complete LF-delimited JSON values, retaining only one bounded partial line. */
 export function createLineDecoder() {
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
@@ -35,7 +49,7 @@ export function createLineDecoder() {
         line++;
         let value;
         try {
-          value = bytes > buffer.length ? { [readFailure]: 'too_large' } : JSON.parse(decoder.decode(buffer.subarray(0, bytes)));
+          value = bytes > buffer.length ? { [readFailure]: 'too_large' } : parseJson(decoder.decode(buffer.subarray(0, bytes)));
         } catch {
           value = { [readFailure]: 'invalid' };
         }

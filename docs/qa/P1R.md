@@ -1,6 +1,19 @@
 # P1R · Evidências
 
-Estado: NOT_RUN. Nada foi implementado em Rust. Esta página guarda a lista de paridade que a suíte precisa cobrir.
+Estado: a suíte existe e passa contra o JS. CP1R-L e CP1R seguem NOT_RUN, porque nada foi implementado em Rust.
+
+## P1R.1 · Suíte de conformidade
+
+|Item|Resultado|
+|---|---|
+|Comando|`npm run conformance`, ou `node conformance/run.mjs --etapa leitura -- enxame.exe` para outro binário|
+|JS em 22/12/2026|127/127 casos, cerca de 30 s|
+|Cobertura|12 fixtures, 16 códigos de recusa do redutor, entradas 1 a 12, 14, 16 a 22, 24 e 28 da lista abaixo, lock e escrita|
+|Fora da suíte|13 e 15 sem efeito ou só diagnóstico, 23 é coberta por comparar valor JSON, 25 a 27 vão com P3 e P1R.4|
+
+Nas entradas com diferença de diagnóstico aceita, a suíte exige a recusa e admite os dois códigos. Defeitos do JS achados por ela e corrigidos: surrogate isolado aceito (D1) e linha em forma de lista ignorada sem aviso.
+
+A lista descreve o JS como observado antes dessas correções. Vale a regra nova nos itens 10 e 21.
 
 - Data da observação: 22/12/2026, árvore de trabalho sobre `3f87d01`, Node 24.20.0, Windows 11.
 - A coluna JS foi executada em Node. A coluna Rust é inferência, ou leitura do código do crate quando marcada com [C].
