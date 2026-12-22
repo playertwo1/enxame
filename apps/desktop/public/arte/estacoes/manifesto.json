@@ -1,0 +1,58 @@
+{
+  "coordination": {
+    "arquivo": "coordination.webp",
+    "pes": {
+      "x": 320,
+      "y": 374
+    }
+  },
+  "code": {
+    "arquivo": "code.webp",
+    "pes": {
+      "x": 320,
+      "y": 374
+    }
+  },
+  "review": {
+    "arquivo": "review.webp",
+    "pes": {
+      "x": 320,
+      "y": 374
+    }
+  },
+  "test": {
+    "arquivo": "test.webp",
+    "pes": {
+      "x": 320,
+      "y": 374
+    }
+  },
+  "design": {
+    "arquivo": "design.webp",
+    "pes": {
+      "x": 320,
+      "y": 374
+    }
+  },
+  "build": {
+    "arquivo": "build.webp",
+    "pes": {
+      "x": 320,
+      "y": 374
+    }
+  },
+  "handoff": {
+    "arquivo": "handoff.webp",
+    "pes": {
+      "x": 320,
+      "y": 374
+    }
+  },
+  "research": {
+    "arquivo": "research.webp",
+    "pes": {
+      "x": 320,
+      "y": 374
+    }
+  }
+}

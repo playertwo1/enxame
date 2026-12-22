@@ -16,3 +16,4 @@ target/
 .t3-swarm/
 apps/desktop/src-tauri/gen/
 *.exe
+test-results/
