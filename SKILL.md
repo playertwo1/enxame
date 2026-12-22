@@ -60,6 +60,12 @@ Faça uma passagem. Outra só para risco distinto ou depois de correção materi
 
 **Sem ferramenta de subagente, a primeira linha da sua resposta deve dizer: "Revisão independente: `NOT_RUN`. Esta é uma revisão minha, com o contexto desta sessão."** Só então apresente seus achados. Contexto novo não isola arquivos, memória ou instruções do projeto: chame de "sem histórico", não de isolada.
 
+## Acompanhar (opcional)
+
+O Enxame Desktop mostra a execução ao vivo a partir de um diário local. Registre somente se o usuário pedir acompanhamento, se `ENXAME_MONITOR=1`, ou se estiver retomando uma execução que já tem `runId`. Nesse caso, leia [monitoramento.md](references/monitoramento.md) antes do primeiro registro. Fora disso, não crie diário.
+
+O diário observa o trabalho e não o dirige: não crie plano, agente ou etapa só para preencher a tela. Se a CLI faltar ou falhar, avise uma vez, siga a tarefa normalmente e diga na entrega que o acompanhamento ficou incompleto. `verified` só entra depois que você conferiu diff e comando; o relato do worker entra como `reported`.
+
 ## Entregar
 
 Separe: feito e provado (com a evidência), não provado, não feito, bloqueios. Se houve contrato entre partes, cite-o (campo, tipo, unidade) e escreva uma linha de conferência nomeando os arquivos relidos, por exemplo: "Conferido: api.py e ui.py usam `shipping_cents` (centavos, inteiro)". Sem essa linha, a integração conta como não provada. Custo desconhecido continua desconhecido; não prometa economia sem medir.
