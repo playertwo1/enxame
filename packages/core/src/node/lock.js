@@ -3,6 +3,9 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { join } from 'node:path';
 import { error } from './errors.js';
 
+// No Windows, arquivo em exclusão pendente ou aberto por antivírus responde assim por instantes.
+const transient = cause => ['EPERM', 'EACCES', 'EBUSY'].includes(cause.code);
+
 async function owner(fs, file) {
   try {
     const stat = await fs.lstat(file);
@@ -13,6 +16,8 @@ async function owner(fs, file) {
     if (Number.isSafeInteger(value?.pid) && value.pid > 0) return { pid: value.pid };
   } catch (cause) {
     if (cause.code === 'ENOENT') return null;
+    // Desconhecido não é abandonado: quem chama deve esperar, nunca remover.
+    if (transient(cause)) return { busy: true };
     if (!(cause instanceof SyntaxError)) throw cause;
   }
   return {};
@@ -29,10 +34,14 @@ function dead(pid) {
 }
 
 async function unlink(fs, file) {
-  try {
-    await fs.unlink(file);
-  } catch (cause) {
-    if (cause.code !== 'ENOENT') throw cause;
+  for (let left = 100; ; left--) {
+    try {
+      return await fs.unlink(file);
+    } catch (cause) {
+      if (cause.code === 'ENOENT') return;
+      if (!transient(cause) || !left) throw cause;
+      await delay(10);
+    }
   }
 }
 
@@ -51,6 +60,7 @@ export async function withLock(fs, directory, operation, { lockWaitMs = 5000, lo
       await fs.link(candidate, target);
       return true;
     } catch (cause) {
+      if (transient(cause)) return false;
       if (cause.code !== 'EEXIST') throw cause;
     }
     const stale = await owner(fs, target);
@@ -68,7 +78,7 @@ export async function withLock(fs, directory, operation, { lockWaitMs = 5000, lo
         await fs.link(candidate, target);
         return true;
       } catch (cause) {
-        if (cause.code !== 'EEXIST') throw cause;
+        if (cause.code !== 'EEXIST' && !transient(cause)) throw cause;
         return false;
       }
     } finally {
@@ -82,18 +92,26 @@ export async function withLock(fs, directory, operation, { lockWaitMs = 5000, lo
       if (await acquire(gate)) {
         try {
           const old = await owner(fs, file);
-          if (!old || !old.pid || dead(old.pid)) {
+          if (!old || (!old.busy && (!old.pid || dead(old.pid)))) {
             if (old) await unlink(fs, file);
             let handle;
+            let created = false;
             try {
-              handle = await fs.open(file, 'wx', 0o600);
+              try {
+                handle = await fs.open(file, 'wx', 0o600);
+              } catch (cause) {
+                if (transient(cause)) throw error('E_BUSY');
+                throw cause;
+              }
+              created = true;
               await handle.writeFile(record);
               await handle.close();
               handle = undefined;
               return await operation();
             } finally {
               if (handle) await handle.close();
-              if ((await owner(fs, file))?.token === token) await unlink(fs, file);
+              // Só este processo cria ou remove o lock enquanto detém o portão.
+              if (created) await unlink(fs, file);
             }
           }
         } finally {

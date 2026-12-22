@@ -24,3 +24,29 @@ test('entrega reprovada pode falhar e abrir nova tentativa', () => {
   assert.deepEqual(run.rejections, []);
   assert.deepEqual(run.tasks[0].attempts.map(item => item.status), ['failed', 'planned']);
 });
+
+test('CLI: --set dispensa JSON e o erro aponta campo e regra', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'enxame-set-'));
+  const cli = (...args) => JSON.parse(spawnSync(process.execPath, [fileURLToPath(new URL('../../../bin/enxame.mjs', import.meta.url)), ...args],
+    { env: { ...process.env, ENXAME_HOME: home }, encoding: 'utf8' }).stdout);
+  const id = ['--project', 'p', '--run', 'r', '--actor', 'coord'];
+  const task = [...id, '--task', 't', '--attempt', '1'];
+  try {
+    cli('init', '--project', 'p', '--run', 'r', '--name', 'A', '--title', 'B', '--coordinator', 'coord', '--source', 'codex');
+    assert.equal(cli('emit', 'task.planned', ...id, '--task', 't', '--set', 'title=Um = dois', '--set', 'role=code').ok, true);
+    assert.deepEqual(cli('emit', 'task.planned', ...id, '--task', 'u', '--set', 'title=x'), { ok: false, code: 'E_INVALID', field: '$.data.role' });
+    assert.deepEqual(cli('emit', 'task.reported', ...task), { ok: false, code: 'E_SEMANTIC', reason: 'invalid_transition' });
+    cli('emit', 'task.started', ...task);
+    cli('emit', 'task.reported', ...task);
+    cli('emit', 'evidence.recorded', ...task, '--evidence', 'e', '--set', 'kind=test', '--set', 'result=PASS', '--set', 'label=ok', '--set', 'revision=abcdef1', '--set', 'exitCode=0');
+    assert.equal(cli('emit', 'task.verified', ...task, '--evidence', 'e', '--set', 'revision=abcdef1').ok, true);
+    assert.equal(cli('inspect', '--project', 'p', '--run', 'r').run.progress.verified, 1);
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});

@@ -72,7 +72,8 @@ function readState(bytes, identity) {
 }
 
 function eventLine(event) {
-  if (!validateEvent(event).ok) throw error('E_INVALID');
+  const check = validateEvent(event);
+  if (!check.ok) throw Object.assign(error('E_INVALID'), { field: check.path });
   const text = canonical(event);
   if (Buffer.byteLength(text) > LIMITS.lineBytes) throw error('E_TOO_LARGE');
   return Buffer.from(text + '\n');
@@ -179,7 +180,8 @@ export async function append(options, input) {
     const line = eventLine(event);
     reader.push(event);
     const next = reader.state;
-    if (next.issue || next.run.rejections.at(-1)?.seq === seq) throw error('E_SEMANTIC');
+    const refused = next.run.rejections.at(-1);
+    if (next.issue || refused?.seq === seq) throw Object.assign(error('E_SEMANTIC'), { reason: refused?.code });
     await persist(fs, await regular(fs, join(dir, FILE)), 'a', line);
     await writeSnapshot(fs, dir, next, Buffer.concat([bytes, line]));
     return { ok: true, seq, event };

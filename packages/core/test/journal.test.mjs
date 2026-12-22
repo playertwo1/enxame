@@ -160,7 +160,7 @@ test('CP1 CLI privacy, size before parse, sequence collision and semantic refusa
   const bad = await invoke('append', [], JSON.stringify({ type: 'actor.joined', actorId: 'invalid',
     data: { name: secret, role: 'code', provider: 'codex' } }));
   assert.notEqual(bad.code, 0);
-  assert.deepEqual(JSON.parse(bad.output), { ok: false, code: 'E_INVALID' });
+  assert.deepEqual(JSON.parse(bad.output), { ok: false, code: 'E_INVALID', field: '$.data.name' });
   for (const contents of [bad.output, bad.stderr, await fs.readFile(file, 'utf8'), await fs.readFile(snapshot, 'utf8')]) {
     assert.ok(!contents.includes(secret));
   }
