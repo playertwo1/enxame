@@ -1,0 +1,1481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Enxame event v1",
+  "$defs": {
+    "v": {
+      "const": 1
+    },
+    "projectId": {
+      "type": "string",
+      "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_-]{0,63})$(?![\\s\\S])",
+      "not": {
+        "pattern": "^(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])$|(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+      }
+    },
+    "runId": {
+      "type": "string",
+      "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_-]{0,63})$(?![\\s\\S])",
+      "not": {
+        "pattern": "^(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])$|(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+      }
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:00|0[48]|[2468][048]|[13579][26])00)-02-29T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z)$(?![\\s\\S])"
+    },
+    "source": {
+      "enum": [
+        "enxame",
+        "t3-swarm",
+        "antigravity",
+        "codex",
+        "claude-code",
+        "other",
+        "demo"
+      ]
+    },
+    "actorId": {
+      "type": "string",
+      "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+      "not": {
+        "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "run.started"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "projectName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "not": {
+                "pattern": "(?:(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)|(?:[A-Za-z]:[\\\\/]|\\\\|(?:^|[\\s\"'=`([{])/)|[\\x00-\\x1f\\x7f-\\x9f])"
+              }
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "not": {
+                "pattern": "(?:(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)|(?:[A-Za-z]:[\\\\/]|\\\\|(?:^|[\\s\"'=`([{])/)|[\\x00-\\x1f\\x7f-\\x9f])"
+              }
+            },
+            "coordinatorId": {
+              "type": "string",
+              "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+              "not": {
+                "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+              }
+            },
+            "heartbeatSec": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "origin": {
+              "type": "string",
+              "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+              "not": {
+                "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+              }
+            }
+          },
+          "required": [
+            "projectName",
+            "title",
+            "coordinatorId"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "data"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "run.finished"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "outcome": {
+              "enum": [
+                "completed",
+                "failed",
+                "cancelled"
+              ]
+            }
+          },
+          "required": [
+            "outcome"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "data"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "decision.recorded"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "enum": [
+                "solo",
+                "delegated"
+              ]
+            },
+            "reason": {
+              "enum": [
+                "simple",
+                "coupled",
+                "high_risk",
+                "no_subagent",
+                "user_request",
+                "independent_parts",
+                "saves_context",
+                "parallel",
+                "independent_review"
+              ]
+            }
+          },
+          "required": [
+            "mode",
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "data"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "plan.set"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "open": {
+              "type": "boolean"
+            },
+            "tasks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "taskId": {
+                    "type": "string",
+                    "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+                    "not": {
+                      "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+                    }
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "not": {
+                      "pattern": "(?:(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)|(?:[A-Za-z]:[\\\\/]|\\\\|(?:^|[\\s\"'=`([{])/)|[\\x00-\\x1f\\x7f-\\x9f])"
+                    }
+                  },
+                  "role": {
+                    "enum": [
+                      "coordination",
+                      "code",
+                      "review",
+                      "test",
+                      "design",
+                      "build",
+                      "handoff",
+                      "research",
+                      "docs",
+                      "security",
+                      "bugfix",
+                      "release"
+                    ]
+                  },
+                  "deps": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+                      "not": {
+                        "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+                      }
+                    }
+                  },
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "phaseId": {
+                    "type": "string",
+                    "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+                    "not": {
+                      "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+                    }
+                  },
+                  "checkpoint": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "taskId",
+                  "title",
+                  "role",
+                  "deps",
+                  "required"
+                ]
+              }
+            },
+            "phases": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "phaseId": {
+                    "type": "string",
+                    "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+                    "not": {
+                      "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+                    }
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "not": {
+                      "pattern": "(?:(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)|(?:[A-Za-z]:[\\\\/]|\\\\|(?:^|[\\s\"'=`([{])/)|[\\x00-\\x1f\\x7f-\\x9f])"
+                    }
+                  },
+                  "parentId": {
+                    "type": "string",
+                    "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+                    "not": {
+                      "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+                    }
+                  }
+                },
+                "required": [
+                  "phaseId",
+                  "title"
+                ]
+              }
+            }
+          },
+          "required": [
+            "open",
+            "tasks"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "data"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "actor.joined"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "not": {
+                "pattern": "(?:(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)|(?:[A-Za-z]:[\\\\/]|\\\\|(?:^|[\\s\"'=`([{])/)|[\\x00-\\x1f\\x7f-\\x9f])"
+              }
+            },
+            "role": {
+              "enum": [
+                "coordination",
+                "code",
+                "review",
+                "test",
+                "design",
+                "build",
+                "handoff",
+                "research",
+                "docs",
+                "security",
+                "bugfix",
+                "release"
+              ]
+            },
+            "provider": {
+              "enum": [
+                "claude",
+                "codex",
+                "antigravity",
+                "grok",
+                "opencode",
+                "cursor",
+                "other",
+                "unknown"
+              ]
+            },
+            "modelRequested": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "not": {
+                "pattern": "(?:(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)|(?:[A-Za-z]:[\\\\/]|\\\\|(?:^|[\\s\"'=`([{])/)|[\\x00-\\x1f\\x7f-\\x9f])"
+              }
+            },
+            "modelConfirmed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "not": {
+                "pattern": "(?:(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)|(?:[A-Za-z]:[\\\\/]|\\\\|(?:^|[\\s\"'=`([{])/)|[\\x00-\\x1f\\x7f-\\x9f])"
+              }
+            },
+            "threadId": {
+              "type": "string",
+              "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+              "not": {
+                "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+              }
+            }
+          },
+          "required": [
+            "name",
+            "role",
+            "provider"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "data"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "actor.presence"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "presence": {
+              "enum": [
+                "active",
+                "idle",
+                "offline",
+                "unknown"
+              ]
+            },
+            "activity": {
+              "enum": [
+                "starting",
+                "planning",
+                "working",
+                "researching",
+                "coding",
+                "reviewing",
+                "testing",
+                "resting"
+              ]
+            }
+          },
+          "required": [
+            "presence"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "data"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "task.planned"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "status": {
+          "const": "planned"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "not": {
+                "pattern": "(?:(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)|(?:[A-Za-z]:[\\\\/]|\\\\|(?:^|[\\s\"'=`([{])/)|[\\x00-\\x1f\\x7f-\\x9f])"
+              }
+            },
+            "role": {
+              "enum": [
+                "coordination",
+                "code",
+                "review",
+                "test",
+                "design",
+                "build",
+                "handoff",
+                "research",
+                "docs",
+                "security",
+                "bugfix",
+                "release"
+              ]
+            },
+            "deps": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+                "not": {
+                  "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+                }
+              }
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "phaseId": {
+              "type": "string",
+              "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+              "not": {
+                "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+              }
+            },
+            "checkpoint": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "title",
+            "role",
+            "deps",
+            "required"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "taskId",
+        "data"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "task.started"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "const": "working"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "activity": {
+              "enum": [
+                "starting",
+                "planning",
+                "working",
+                "researching",
+                "coding",
+                "reviewing",
+                "testing",
+                "resting"
+              ]
+            }
+          },
+          "required": []
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "taskId",
+        "attempt"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "task.blocked"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "const": "blocked"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "enum": [
+                "dependency",
+                "human",
+                "permission",
+                "quota",
+                "environment",
+                "unknown"
+              ]
+            },
+            "waitingOn": {
+              "type": "string",
+              "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+              "not": {
+                "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+              }
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "taskId",
+        "attempt",
+        "data"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "task.reported"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "const": "reported"
+        },
+        "evidenceId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "taskId",
+        "attempt"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "task.failed"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "const": "failed"
+        },
+        "evidenceId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "taskId",
+        "attempt"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "task.cancelled"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "const": "cancelled"
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "taskId",
+        "attempt"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "task.retried"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "const": "planned"
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "taskId",
+        "attempt"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "task.verified"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "const": "verified"
+        },
+        "evidenceId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "revision": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{7,64})$(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "revision"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "taskId",
+        "attempt",
+        "evidenceId",
+        "data"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "evidence.recorded"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "evidenceId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "test",
+                "build",
+                "diff",
+                "artifact",
+                "manual"
+              ]
+            },
+            "result": {
+              "enum": [
+                "PASS",
+                "FAIL",
+                "NOT_RUN"
+              ]
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "not": {
+                "pattern": "(?:(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)|(?:[A-Za-z]:[\\\\/]|\\\\|(?:^|[\\s\"'=`([{])/)|[\\x00-\\x1f\\x7f-\\x9f])"
+              }
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{7,64})$(?![\\s\\S])"
+            },
+            "artifact": {
+              "type": "string",
+              "pattern": "^(?:[^/:]+(?:/[^/:]+)*)$(?![\\s\\S])",
+              "maxLength": 200,
+              "not": {
+                "pattern": "(?:(?:(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)|(?:[A-Za-z]:[\\\\/]|\\\\|(?:^|[\\s\"'=`([{])/)|[\\x00-\\x1f\\x7f-\\x9f])|(?:^|/)(?:\\.{1,2}|[^/]*[. ])(?:/|$)|[<>|?*])"
+              }
+            },
+            "artifactSha256": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{64})$(?![\\s\\S])"
+            },
+            "exitCode": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "result",
+            "label"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "taskId",
+        "attempt",
+        "evidenceId",
+        "data"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "evidence.invalidated"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "evidenceId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "enum": [
+                "revision_changed",
+                "artifact_changed",
+                "artifact_missing",
+                "check_failed",
+                "superseded"
+              ]
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{7,64})$(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "taskId",
+        "attempt",
+        "evidenceId",
+        "data"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/v"
+        },
+        "projectId": {
+          "$ref": "#/$defs/projectId"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "seq": {
+          "$ref": "#/$defs/seq"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "actorId": {
+          "$ref": "#/$defs/actorId"
+        },
+        "type": {
+          "const": "review.completed"
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,63})$(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:(?<![A-Za-z0-9])[sS][kK]-[A-Za-z0-9_-]{12,}|[gG][hH][pPoO]_|[gG][iI][tT][hH][uU][bB]_[pP][aA][tT]_|AKIA|AIza|[xX][oO][xX][a-zA-Z]-|[bB][eE][aA][rR][eE][rR][ \\t]+|-----BEGIN |eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+|[sS][eE][nN][hH][aA]\\s*=|[tT][oO][kK][eE][nN]\\s*=)"
+          }
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "verdict": {
+              "enum": [
+                "PASS",
+                "FAIL",
+                "NOT_RUN"
+              ]
+            },
+            "independent": {
+              "type": "boolean"
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{7,64})$(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "verdict",
+            "independent"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "projectId",
+        "runId",
+        "seq",
+        "at",
+        "source",
+        "actorId",
+        "type",
+        "taskId",
+        "attempt",
+        "data"
+      ]
+    }
+  ]
+}

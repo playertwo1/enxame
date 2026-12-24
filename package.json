@@ -1,0 +1,13 @@
+{
+  "name": "enxame-monorepo",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/desktop"],
+  "bin": { "enxame": "bin/enxame.mjs" },
+  "scripts": {
+    "test": "node --test \"packages/*/test/**/*.test.mjs\" \"integrations/**/*.test.mjs\"",
+    "conformance": "node conformance/run.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

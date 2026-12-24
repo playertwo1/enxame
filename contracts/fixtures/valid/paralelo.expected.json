@@ -1,0 +1,125 @@
+{
+  "projectId": "enxame",
+  "runId": "paralelo",
+  "source": "demo",
+  "projectName": "Enxame",
+  "title": "Execução de teste",
+  "coordinatorId": "lead",
+  "startedAt": "2026-12-20T17:00:00.000Z",
+  "updatedAt": "2026-12-20T17:00:00.000Z",
+  "heartbeatSec": null,
+  "outcome": null,
+  "decision": {
+    "mode": "delegated",
+    "reason": "parallel",
+    "seq": 2
+  },
+  "actors": [
+    {
+      "actorId": "lia",
+      "name": "Lia",
+      "role": "test",
+      "provider": "codex",
+      "modelRequested": null,
+      "modelConfirmed": null,
+      "threadId": null,
+      "presence": "idle",
+      "activity": null,
+      "lastEventAt": "2026-12-20T17:00:00.000Z",
+      "lastPresenceAt": "2026-12-20T17:00:00.000Z",
+      "currentTaskId": null,
+      "order": 0
+    }
+  ],
+  "tasks": [
+    {
+      "taskId": "a",
+      "title": "Tarefa a",
+      "role": "code",
+      "deps": [],
+      "required": true,
+      "status": "verified",
+      "attempt": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "actorId": "lead",
+          "block": null,
+          "startedAt": "2026-12-20T17:00:00.000Z",
+          "updatedAt": "2026-12-20T17:00:00.000Z",
+          "evidence": [
+            {
+              "evidenceId": "proof-1",
+              "kind": "test",
+              "result": "PASS",
+              "label": "Testes aprovados",
+              "revision": "0123456",
+              "actorId": "lead",
+              "seq": 10,
+              "at": "2026-12-20T17:00:00.000Z",
+              "invalidated": null
+            }
+          ],
+          "reviews": [],
+          "verifiedBy": "proof-1"
+        }
+      ],
+      "actorId": "lead",
+      "updatedAt": "2026-12-20T17:00:00.000Z",
+      "updatedSeq": 11,
+      "removed": false
+    },
+    {
+      "taskId": "b",
+      "title": "Tarefa b",
+      "role": "code",
+      "deps": [],
+      "required": true,
+      "status": "reported",
+      "attempt": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "reported",
+          "actorId": "lia",
+          "block": null,
+          "startedAt": "2026-12-20T17:00:00.000Z",
+          "updatedAt": "2026-12-20T17:00:00.000Z",
+          "evidence": [],
+          "reviews": [],
+          "verifiedBy": null
+        }
+      ],
+      "actorId": "lia",
+      "updatedAt": "2026-12-20T17:00:00.000Z",
+      "updatedSeq": 9,
+      "removed": false
+    }
+  ],
+  "phases": [],
+  "planOpen": false,
+  "planChanges": [
+    {
+      "seq": 3,
+      "at": "2026-12-20T17:00:00.000Z",
+      "before": 0,
+      "after": 2
+    }
+  ],
+  "progress": {
+    "verified": 1,
+    "required": 2,
+    "percent": 50,
+    "byStatus": {
+      "planned": 0,
+      "working": 0,
+      "blocked": 0,
+      "reported": 1,
+      "verified": 1,
+      "failed": 0,
+      "cancelled": 0
+    }
+  },
+  "rejections": []
+}

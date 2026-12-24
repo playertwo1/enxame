@@ -1,0 +1,83 @@
+{
+  "projectId": "enxame",
+  "runId": "solo",
+  "source": "demo",
+  "projectName": "Enxame",
+  "title": "Execução de teste",
+  "coordinatorId": "lead",
+  "startedAt": "2026-12-20T17:00:00.000Z",
+  "updatedAt": "2026-12-20T17:00:00.000Z",
+  "heartbeatSec": null,
+  "outcome": "completed",
+  "decision": {
+    "mode": "solo",
+    "reason": "simple",
+    "seq": 2
+  },
+  "actors": [],
+  "tasks": [
+    {
+      "taskId": "a",
+      "title": "Tarefa a",
+      "role": "code",
+      "deps": [],
+      "required": true,
+      "status": "verified",
+      "attempt": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "verified",
+          "actorId": "lead",
+          "block": null,
+          "startedAt": "2026-12-20T17:00:00.000Z",
+          "updatedAt": "2026-12-20T17:00:00.000Z",
+          "evidence": [
+            {
+              "evidenceId": "proof-1",
+              "kind": "test",
+              "result": "PASS",
+              "label": "Testes aprovados",
+              "revision": "0123456",
+              "actorId": "lead",
+              "seq": 6,
+              "at": "2026-12-20T17:00:00.000Z",
+              "invalidated": null
+            }
+          ],
+          "reviews": [],
+          "verifiedBy": "proof-1"
+        }
+      ],
+      "actorId": "lead",
+      "updatedAt": "2026-12-20T17:00:00.000Z",
+      "updatedSeq": 7,
+      "removed": false
+    }
+  ],
+  "phases": [],
+  "planOpen": false,
+  "planChanges": [
+    {
+      "seq": 3,
+      "at": "2026-12-20T17:00:00.000Z",
+      "before": 0,
+      "after": 1
+    }
+  ],
+  "progress": {
+    "verified": 1,
+    "required": 1,
+    "percent": 100,
+    "byStatus": {
+      "planned": 0,
+      "working": 0,
+      "blocked": 0,
+      "reported": 0,
+      "verified": 1,
+      "failed": 0,
+      "cancelled": 0
+    }
+  },
+  "rejections": []
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@enxame/t3-adapter",
+  "version": "0.2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "dependencies": {
+    "@enxame/core": "0.2.0"
+  }
+}

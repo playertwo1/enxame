@@ -1,0 +1,12 @@
+[package]
+name = "enxame-core"
+description = "Contrato, validação e projeção do diário Enxame. Sem disco, relógio ou Tauri."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+unicode-normalization.workspace = true
+serde.workspace = true
+serde_json.workspace = true

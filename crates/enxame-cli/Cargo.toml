@@ -1,0 +1,16 @@
+[package]
+name = "enxame-cli"
+description = "CLI enxame"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "enxame"
+path = "src/main.rs"
+
+[dependencies]
+enxame-core.workspace = true
+enxame-disk.workspace = true
+serde.workspace = true
+serde_json.workspace = true

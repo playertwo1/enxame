@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">Enxame</title>
+  <desc id="desc">Skill para coordenar trabalho de engenharia com agentes: planejar, delegar, retomar e revisar.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#171b24" />
+      <stop offset="1" stop-color="#262b35" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd39a" />
+      <stop offset="1" stop-color="#f08b69" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" rx="26" fill="url(#background)" />
+  <path d="M835 82 960 150 1080 83M835 218 960 150 1080 217M960 150V62" fill="none" stroke="#747d8d" stroke-width="3" stroke-linecap="round" />
+  <circle cx="835" cy="82" r="18" fill="#aeb8ca" />
+  <circle cx="835" cy="218" r="18" fill="#aeb8ca" />
+  <circle cx="1080" cy="83" r="18" fill="#aeb8ca" />
+  <circle cx="1080" cy="217" r="18" fill="#aeb8ca" />
+  <circle cx="960" cy="62" r="14" fill="#f08b69" />
+  <circle cx="960" cy="150" r="35" fill="url(#accent)" />
+  <circle cx="960" cy="150" r="9" fill="#252a33" />
+  <text x="82" y="128" fill="#fff7eb" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-2">Enxame</text>
+  <text x="86" y="177" fill="#d1d7e0" font-family="Segoe UI, Arial, sans-serif" font-size="24">Coordenação de trabalho de engenharia com agentes</text>
+  <text x="86" y="231" fill="#f3b17b" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="2">PLANEJAR · DELEGAR · RETOMAR · REVISAR</text>
+</svg>

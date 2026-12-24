@@ -1,0 +1,14 @@
+{
+  "name": "@enxame/view-model",
+  "version": "0.2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "dependencies": {
+    "@enxame/core": "*"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\""
+  }
+}

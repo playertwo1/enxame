@@ -11,3 +11,9 @@ dist/
 node_modules/
 
 evals/results/
+
+target/
+.t3-swarm/
+apps/desktop/src-tauri/gen/
+*.exe
+test-results/
